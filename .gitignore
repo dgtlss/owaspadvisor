@@ -1,0 +1,7 @@
+/vendor/
+/composer.lock
+/.phpunit*cache*
+/.phpstan.cache/
+/.pint.cache
+/.DS_Store
+/build/

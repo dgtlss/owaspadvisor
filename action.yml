@@ -1,0 +1,34 @@
+name: OWASP Advisor
+description: Run the project's installed Laravel audit and annotate findings
+inputs:
+  fail-on:
+    description: Minimum severity that fails the job
+    default: high
+  min-score:
+    description: Optional minimum overall score
+    default: ''
+  new-only:
+    description: Require a baseline and gate new issues only
+    default: 'false'
+  only:
+    description: Comma-separated rule or category IDs
+    default: ''
+  working-directory:
+    description: Directory containing artisan
+    default: '.'
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        LEVEL: ${{ inputs.fail-on }}
+        SCORE: ${{ inputs.min-score }}
+        ONLY: ${{ inputs.only }}
+        NEW_ONLY: ${{ inputs.new-only }}
+      run: |
+        args=(--ci --github --no-interaction "--fail-on=$LEVEL")
+        if [[ -n "$SCORE" ]]; then args+=("--min-score=$SCORE"); fi
+        if [[ -n "$ONLY" ]]; then args+=("--only=$ONLY"); fi
+        if [[ "$NEW_ONLY" == true ]]; then args+=(--new-only); fi
+        php artisan owasp:audit "${args[@]}" --format=sarif > owaspadvisor.sarif

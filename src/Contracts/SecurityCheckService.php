@@ -2,19 +2,10 @@
 
 namespace Dgtlss\OWASPAdvisor\Contracts;
 
+use Dgtlss\OWASPAdvisor\Data\Rule;
+
 interface SecurityCheckService
 {
-    /**
-     * Run security checks for this service.
-     *
-     * @return array
-     */
-    public function check(): array;
-
-    /**
-     * Get the category name for this service.
-     *
-     * @return string
-     */
-    public function getCategory(): string;
-} 
+    /** @return iterable<Rule> */
+    public function rules(): iterable;
+}

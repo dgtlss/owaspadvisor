@@ -2,48 +2,61 @@
 
 namespace Dgtlss\OWASPAdvisor;
 
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use Dgtlss\OWASPAdvisor\OWASPAdvisor;
-use Dgtlss\OWASPAdvisor\Commands\SecurityAuditCommand;
 use Dgtlss\OWASPAdvisor\Commands\OWASPInfoCommand;
+use Dgtlss\OWASPAdvisor\Commands\SecurityAuditCommand;
+use Illuminate\Support\ServiceProvider;
 
-class OWASPAdvisorServiceProvider extends ServiceProvider
+final class OWASPAdvisorServiceProvider extends ServiceProvider
 {
-    public function register()
+    public function register(): void
     {
-        $this->mergeConfigFrom(
-            __DIR__.'/../config/owaspadvisor.php', 'owaspadvisor'
-        );
-
-        $this->app->singleton('owaspadvisor', function ($app) {
-            return new OWASPAdvisor(
-                $app['config'],
-                $app['db'],
-                new Str
-            );
-        });
+        $repository = $this->app['config'];
+        $settings = $repository->get('owaspadvisor', []);
+        if (! $this->app->configurationIsCached() || ($settings['schema'] ?? null) !== 2) {
+            // v1 published dormant switches as true. Do not activate network I/O on upgrade.
+            if ($settings && ! isset($settings['schema'])) {
+                $settings['reporting']['notify_on_high_risk'] = false;
+                $settings['checks']['supply_chain']['check_composer_audit'] = false;
+            }
+            $defaults = require __DIR__.'/../config/owaspadvisor.php';
+            $repository->set('owaspadvisor', $this->withDefaults($defaults, $settings));
+        }
+        $this->app->singleton(OWASPAdvisor::class);
+        $this->app->alias(OWASPAdvisor::class, 'owaspadvisor');
     }
 
-    public function boot()
+    private function withDefaults(array $defaults, array $settings): array
     {
-        if ($this->app->runningInConsole()) {
-            $this->publishes([
-                __DIR__.'/../config/owaspadvisor.php' => config_path('owaspadvisor.php'),
-            ], 'config');
-
-            $this->publishes([
-                __DIR__.'/../resources/views' => resource_path('views/vendor/owaspadvisor'),
-            ], 'views');
-
-            $this->commands([
-                SecurityAuditCommand::class,
-                OWASPInfoCommand::class,
-            ]);
+        foreach ($settings as $key => $value) {
+            // A user-supplied list replaces the entire default list.
+            if (is_array($value) && isset($defaults[$key]) && is_array($defaults[$key]) && ! array_is_list($defaults[$key]) && $key !== 'recommended') {
+                $value = $this->withDefaults($defaults[$key], $value);
+            }
+            $defaults[$key] = $value;
         }
 
-        $this->loadViewsFrom(__DIR__.'/../resources/views', 'owaspadvisor');
+        return $defaults;
     }
-} 
+
+    public function boot(): void
+    {
+        $this->loadViewsFrom(__DIR__.'/../resources/views', 'owaspadvisor');
+        if (! $this->app->runningInConsole()) {
+            return;
+        }
+        $this->publishes([__DIR__.'/../config/owaspadvisor.php' => config_path('owaspadvisor.php')], ['config', 'owaspadvisor-config']);
+        $this->publishes([__DIR__.'/../resources/views' => resource_path('views/vendor/owaspadvisor')], ['views', 'owaspadvisor-views']);
+        $this->commands([
+            SecurityAuditCommand::class,
+            OWASPInfoCommand::class,
+            Commands\InstallCommand::class,
+            Commands\DoctorCommand::class,
+            Commands\ExplainCommand::class,
+            Commands\BaselineCommand::class,
+            Commands\HistoryCommand::class,
+            Commands\CompareCommand::class,
+            Commands\ReportCommand::class,
+            Commands\FixCommand::class,
+        ]);
+    }
+}

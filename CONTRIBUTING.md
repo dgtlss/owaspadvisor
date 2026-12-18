@@ -1,48 +1,26 @@
-# Contributing to OWASP Advisor
+# Contributing
 
-Thank you for considering contributing to OWASP Advisor! We welcome contributions from the community to help make this package better.
+Use PHP 8.2+ for Laravel 12 or PHP 8.3+ for Laravel 13. Install Composer and the PHP extensions required by Laravel and PHPUnit.
 
-## Code of Conduct
+```bash
+composer install
+composer test
+composer analyse
+composer lint
+composer benchmark
+composer rules
+vendor/bin/testbench owasp:explain
+```
 
-This project and everyone participating in it is governed by our Code of Conduct. By participating, you are expected to uphold this code.
+To try the branch in a disposable Laravel app, run the following from that application's root, substituting the absolute package checkout path.
 
-## How Can I Contribute?
+```bash
+composer config repositories.advisor path /path/to/owaspadvisor
+composer require --dev 'dgtlss/owaspadvisor:@dev'
+php artisan owasp:doctor
+php artisan owasp:audit --format=html --save
+```
 
-### Reporting Bugs
+The package workflow covers Laravel 12 and 13. To select one locally use `composer update --with 'laravel/framework:^12.0' -W` or the equivalent for Laravel 13. Run `vendor/bin/pint src config tests` to format changes. The benchmark uses 500 synthetic fixture files, measures eight source rules, and checks the finding count. Compare repeated runs on the same machine.
 
-Before creating bug reports, please check the existing issues to avoid duplicates. When you create a bug report, include as many details as possible:
-
-- A clear and descriptive title
-- Detailed steps to reproduce the issue
-- The expected behavior
-- The actual behavior
-- Your environment details (PHP version, Laravel version, etc.)
-
-### Suggesting Enhancements
-
-If you have ideas for new features or improvements:
-
-- Use a clear and descriptive title
-- Provide a detailed description of the proposed feature
-- Explain why this enhancement would be useful
-- Consider how it might impact existing users
-
-### Pull Requests
-
-1. Fork the repository
-2. Create a new branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes
-4. Run the tests if applicable
-5. Commit your changes (`git commit -m 'Add some amazing feature'`)
-6. Push to the branch (`git push origin feature/amazing-feature`)
-7. Open a Pull Request
-
-#### Pull Request Guidelines
-
-- Follow the existing code style and conventions
-- Update documentation as needed
-- Add tests for new features
-- Ensure the test suite passes
-- Keep pull requests focused - one feature/fix per PR
-
-### Have fun, and thank you for your contribution.
+For new policies use a permanent, unique ID, concise risk explanation and actionable remediation. Include a positive case, counterexample and evidence limitations. Test unavailable data, disabled checks and output redaction. Never include application secrets in fixtures. Regenerate the catalogue with `composer rules`. Explain breaking changes in the upgrade guide and changelog. Follow [the security policy](SECURITY.md) for confidential reports.

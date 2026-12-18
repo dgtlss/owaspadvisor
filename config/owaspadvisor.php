@@ -1,126 +1,65 @@
 <?php
 
 return [
-    /*
-    |--------------------------------------------------------------------------
-    | Security Audit Settings
-    |--------------------------------------------------------------------------
-    |
-    | Configure the security audit settings for your application.
-    |
-    */
-
+    'schema' => 2,
+    'profile' => 'web',
+    'support_until' => [10 => '2025-02-04', 11 => '2026-03-12', 12 => '2027-02-24', 13 => '2028-03-17'],
+    'profiles' => [
+        'web' => ['admin/*', 'admin'],
+        'api' => ['api/private/*'],
+        'saas' => ['dashboard', 'dashboard/*', 'billing/*', 'admin', 'admin/*'],
+        'filament' => ['admin', 'admin/*'],
+        'commerce' => ['orders/*', 'account/*', 'admin', 'admin/*'],
+        'custom' => [],
+    ],
+    'protected_routes' => [],
+    'public_routes' => ['admin/login', 'admin/password-reset/*'],
+    'auth_middleware' => [],
     'checks' => [
-        // A01: Broken Access Control
-        'access_control' => [
-            'enabled' => true,
-            'strict_mode' => false,
-        ],
-        
-        // A02: Security Misconfiguration
-        'configuration' => [
-            'enabled' => true,
-            'check_debug_mode' => true,
-            'check_headers' => true,
-            'check_error_handling' => true,
-        ],
-        
-        // A03: Software Supply Chain Failures
-        'supply_chain' => [
-            'enabled' => true,
-            'check_composer_audit' => true,
-            'check_security_tools' => true,
-            'check_git_signing' => true,
-        ],
-        
-        // A04: Cryptographic Failures
-        'cryptography' => [
-            'enabled' => true,
-            'minimum_key_length' => 256,
-            'allowed_algorithms' => ['aes-256-cbc', 'aes-256-gcm'],
-        ],
-        
-        // A05: Injection
-        'injection' => [
-            'enabled' => true,
-            'scan_directories' => [
-                'app',
-                'routes',
-                'resources/views',
-            ],
-        ],
-        
-        // A06: Insecure Design
-        'design' => [
-            'enabled' => true,
-            'check_threat_modeling' => true,
-            'check_design_patterns' => true,
-            'check_business_logic' => true,
-        ],
-        
-        // A07: Authentication Failures
+        'access_control' => ['enabled' => true, 'strict_mode' => false],
+        'configuration' => ['enabled' => true],
+        'supply_chain' => ['enabled' => true, 'check_composer_audit' => false],
+        'cryptography' => ['enabled' => true, 'minimum_key_length' => 256, 'allowed_algorithms' => ['aes-256-cbc', 'aes-256-gcm']],
+        'injection' => ['enabled' => true, 'scan_directories' => ['app', 'routes', 'resources/views']],
+        'design' => ['enabled' => true],
         'authentication' => [
             'enabled' => true,
-            'password_requirements' => [
-                'min_length' => 12,
-                'require_numbers' => true,
-                'require_symbols' => true,
-                'require_mixed_case' => true,
-            ],
-            'session_timeout' => 120, // minutes
+            'session_timeout' => 120,
+            'reset_timeout' => 60,
+            'password_requirements' => ['min_length' => 12, 'require_numbers' => true, 'require_symbols' => true, 'require_mixed_case' => true],
         ],
-        
-        // A08: Software or Data Integrity Failures
-        'integrity' => [
-            'enabled' => true,
-            'check_ci_integrity' => true,
-            'check_database_integrity' => true,
-            'check_update_mechanisms' => true,
-        ],
-        
-        // A09: Security Logging and Alerting Failures
-        'logging' => [
-            'enabled' => true,
-            'check_security_events' => true,
-            'check_alerting' => true,
-            'log_retention_days' => 30,
-        ],
-        
-        // A10: Mishandling of Exceptional Conditions
-        'exception_handling' => [
-            'enabled' => true,
-            'check_empty_catch_blocks' => true,
-            'check_fail_open' => true,
-            'check_resource_cleanup' => true,
-            'check_timeout_handling' => true,
-        ],
-        
+        'integrity' => ['enabled' => true],
+        'logging' => ['enabled' => true, 'log_retention_days' => 30],
+        'exception_handling' => ['enabled' => true],
         'headers' => [
             'enabled' => true,
             'recommended' => [
-                'X-Frame-Options' => 'SAMEORIGIN',
-                'X-XSS-Protection' => '1; mode=block',
                 'X-Content-Type-Options' => 'nosniff',
-                'Referrer-Policy' => 'strict-origin-when-cross-origin',
-                'Content-Security-Policy' => "default-src 'self'",
-                'Strict-Transport-Security' => 'max-age=31536000; includeSubDomains',
+                'Content-Security-Policy' => null,
+                'Strict-Transport-Security' => null,
             ],
         ],
     ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Reporting Settings
-    |--------------------------------------------------------------------------
-    |
-    | Configure how security audit reports are generated and stored.
-    |
-    */
+    // A snapshot supplied by the application, for example from a response test.
+    'observed_headers' => [],
+    'composer_audit_file' => null,
+    'rules' => [],
+    'custom_checks' => [],
+    'ignore' => [],
+    'baseline' => base_path('owasp-baseline.json'),
     'reporting' => [
-        'output_format' => 'json', // Options: json, html, console
-        'store_reports' => true,
+        'output_format' => 'console',
+        'store_reports' => false,
         'report_path' => storage_path('security-reports'),
-        'notify_on_high_risk' => true,
-        'notification_channels' => ['mail'], // Options: mail, slack
+        'brand' => null,
+        'fail_on' => null,
+        'min_score' => null,
+        'notify_on_high_risk' => false,
+        'notification_channels' => ['mail'],
+        'mail' => env('OWASP_MAIL'),
+        'slack' => env('OWASP_SLACK_WEBHOOK'),
+        'discord' => env('OWASP_DISCORD_WEBHOOK'),
+        'teams' => env('OWASP_TEAMS_WEBHOOK'),
+        'notification' => null,
     ],
-]; 
+];
