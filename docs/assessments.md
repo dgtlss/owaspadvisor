@@ -105,3 +105,13 @@ Advisor's maturity model uses current profile controls only, excluding documente
 This is a local indicator, independent of OWASP certification. The developer HTML and JSON include private evidence and Warden details. Client briefs include action owners, due dates and control summaries. Executive briefs omit individual actions. Both briefs include aggregate evidence, changes, sign-off and Warden scope when present. A reviewer name, custom guidance or owner can contain personal data. Inspect before sharing.
 
 Reports are historical snapshots. Select the saved filename explicitly before signing or exporting, especially when several profiles share storage. A sign-off acknowledges the digest of that snapshot, cannot be overwritten through the command, and does not authenticate the reviewer. Re-run the audit after evidence changes.
+
+## Exporting and signing reports
+
+```bash
+php artisan owasp:history
+php artisan owasp:report --audience=executive --format=json --save
+php artisan owasp:report --snapshot=FILENAME --sign-off="Review team" --save
+```
+
+Replace `FILENAME` with the audit JSON filename from history. Signing records a local acknowledgement for that snapshot. Client and executive reports accept HTML or JSON. Developer reports include private evidence. To customise the header set `reporting.brand` in the [configuration](../config/owaspadvisor.php). Publish Blade templates with `php artisan vendor:publish --tag=owaspadvisor-views` if you need to change the layout.

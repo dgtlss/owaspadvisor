@@ -1,12 +1,46 @@
-# Upgrading to v2
+# Upgrading to OWASP Advisor 2.0
 
-1. Upgrade to a supported Laravel 12 or 13 release and install SimpleXML and Sodium. Follow the [framework support policy](https://laravel.com/docs/13.x/releases#support-policy). Laravel 10 and 11 are outside the v2 test matrix and dependency constraints.
-2. Back up any published config and Blade overrides outside the application config and view paths. Remove the v1 copies before publishing v2. In particular, v1 enabled reporting and notification settings that were previously unused. The provider disables automatic alerts when loading configuration without the v2 schema marker. Composer audits belong to Warden. Keep the marker when publishing. Review destinations before enabling notifications.
-3. Upgrade the Composer dependency, refresh autoloading, run `php artisan config:clear`, then run `php artisan owasp:install`. Transfer thresholds, paths, algorithms and recipients selectively. Replace old per-check switches with the IDs in [the catalogue](rules.md). Review production-only checks against the right environment.
-4. Refresh any published report view using `php artisan vendor:publish --tag=owaspadvisor-views` after moving aside the old copy. The view now takes `$report`. Clear stale compiled views and rebuild deployment caches.
-5. Use the case-sensitive namespace `Dgtlss\OWASPAdvisor`. Resolve the advisor from Laravel. Remove direct constructor injection of config, database and string services. Replace old `check()` and `getCategory()` services and the removed abstract base with `SecurityCheckService::rules()`.
-6. Consumers of `runSecurityAudit()` and JSON should check `schema === 2`. Iterate `findings` by stable ID instead of using nested category and check names. Use `fail` for a violated policy and `error` for execution errors. Old snapshots remain on disk and are excluded from comparisons.
-7. Run `owasp:doctor`, review the first report and test the desired CI gates before enabling a baseline. A lower coverage count indicates evidence gaps. Confirm each exception has a responsible owner and an expiry.
+Version 2 supports Laravel 12 on PHP 8.2+ and Laravel 13 on PHP 8.3+. It requires SimpleXML and Sodium. If you are on Laravel 10 or 11, upgrade the framework first. See [Laravel's support policy](https://laravel.com/docs/13.x/releases#support-policy).
+
+## Upgrading from v1
+
+### 1. Back up your application settings
+
+Work on a branch. Back up the following files outside Laravel's configuration and view directories, then move the v1 copies out of those directories if present.
+
+* `config/owaspadvisor.php`
+* `resources/views/vendor/owaspadvisor/`
+
+Keep previous reports private. Version 2 uses a new report schema and excludes old snapshots from comparisons. Clear the cached configuration before updating the package.
+
+### 2. Install the new version
+
+```bash
+php artisan config:clear
+composer require --dev "dgtlss/owaspadvisor:^2.0"
+php artisan owasp:install --profile=web
+```
+
+If Advisor is already in your application's production `require` section, omit `--dev` to keep it available after `composer install --no-dev`. Choose the [profile](../README.md#choose-a-review-profile) that fits the application. The installer creates a fresh configuration and refuses to overwrite an existing file.
+
+### 3. Carry over your changes
+
+* **Configuration.** Use the new file as the starting point. Keep the schema marker. Transfer thresholds, storage paths and recipients selectively. Replace individual check switches with [rule IDs](rules.md). Confirm notification destinations before enabling alerts.
+* **Views.** The bundled templates work without publishing. For custom views, run `php artisan vendor:publish --tag=owaspadvisor-views` and reapply changes to the new templates. The developer view expects `$report`.
+* **Custom PHP checks.** Use the case-sensitive namespace `Dgtlss\OWASPAdvisor`. Resolve the advisor from Laravel's container. Replace the old constructor and `check()` and `getCategory()` implementations with [the new service contract](policies.md#safe-changes-and-custom-rules).
+* **JSON consumers.** Check for `schema === 2` and iterate the `findings` array by rule ID. Handle `fail` for a policy violation and `error` for a check that could not complete. Review all [possible outcomes](policies.md#understanding-the-results).
+* **CI.** Review the scope of the 11 local policies and update any scripts that depend on v1 scores or category names. For dependency and deployment checks, run [Warden](https://github.com/dgtlss/warden) separately. [Importing its JSON](assessments.md#remediation-and-warden) is optional and keeps its exit status independent of Advisor.
+
+### 4. Verify the migration
+
+```bash
+php artisan view:clear
+php artisan owasp:doctor
+php artisan owasp:audit --save
+php artisan owasp:report --save
+```
+
+Open the HTML file printed by the last command. Check the selected profile, review unknown results and confirm the report is stored outside the public directory. Rebuild deployment caches as usual. Test your [CI thresholds](ci.md) before creating a new baseline.
 
 ## Moving from an early v2 checkout
 

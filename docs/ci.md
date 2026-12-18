@@ -1,6 +1,6 @@
 # CI integration
 
-Install the package in the target Laravel application. Use the same route profile, environment and baseline between builds. Keep production secrets out of untrusted pull requests. Configure a disposable application key for CI. Avoid publishing private reports to public logs.
+Install the package in the target Laravel application. Use the same assessment profile, environment and baseline between builds. Keep production secrets out of untrusted pull requests. Configure a disposable application key for CI. Avoid publishing private reports to public logs.
 
 The composite action checks only Advisor's local policies. Run Warden in its own step and keep its original status. Use an always-run reporting step to import the saved JSON into an assessment after a Warden failure. Keep the Warden output and assessment for the same revision. Do not substitute Advisor's exit code for Warden's decision.
 
@@ -14,7 +14,7 @@ Omit the first command without test mappings and omit the Warden option without 
 
 ## GitHub Actions
 
-The composite action in [action.yml](../action.yml) runs the installed Artisan command from the application directory. After publishing v2, pin the action to a reviewed commit SHA. Replace the placeholder below. The workflow creates annotations and writes `owaspadvisor.sarif` for a separate code scanning upload if desired.
+The composite action in [action.yml](../action.yml) runs the installed Artisan command from the application directory. The example uses the v2.0.0 release. For an immutable reference, replace the tag with the full commit SHA you reviewed. The workflow creates annotations and writes `owaspadvisor.sarif` for a separate code scanning upload if desired.
 
 ```yaml
 name: Security review
@@ -25,22 +25,21 @@ jobs:
   review:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: '8.4'
       - run: |
           cp .env.example .env
           composer install --no-interaction --prefer-dist
           php artisan key:generate
-      - uses: dgtlss/owaspadvisor@REVIEWED_COMMIT_SHA
+      - uses: dgtlss/owaspadvisor@v2.0.0
         with:
           fail-on: high
           min-score: '80'
-          new-only: 'true'
 ```
 
-Remove the new-only input until a reviewed baseline exists. Optional inputs include `only` and `working-directory`. To run directly without the composite action, use `php artisan owasp:audit --ci --github --format=sarif > owaspadvisor.sarif`. Annotations go to stderr.
+Add `new-only: 'true'` after committing a reviewed baseline. Optional inputs include `only` and `working-directory`. To run directly without the composite action, use `php artisan owasp:audit --ci --github --format=sarif > owaspadvisor.sarif`. Annotations go to stderr.
 
 ## GitLab CI
 
