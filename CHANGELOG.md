@@ -3,7 +3,7 @@
 ## Unreleased — 2.0.0
 
 * Expanded offline guidance to 395 advisory checklists across 53 packages. Added package, category, text and evidence filters, CVE/GHSA/PKSA lookup and package-specific Warden links.
-* Added upstream provenance, a GitHub-reviewed filter, related OWASP guidance and a maintainer workflow for refreshes and withdrawals. Conflicting references are held for review.
+* Added upstream provenance, a GitHub-reviewed filter, related OWASP guidance and a maintainer workflow that opens draft PRs for refreshes and withdrawals. Conflicting references are held for review.
 * Limited audit reports to tracked and linked advisory checklists and added 16 mm print margins for all audiences.
 * Introduced independently selectable policy rules, typed findings, configuration profiles and application review profiles.
 * Removed overlapping dependency, source and deployment scans from the v2 preview. Import optional Warden artifacts for external evidence.
