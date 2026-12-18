@@ -2,6 +2,8 @@
 
 namespace Dgtlss\OWASPAdvisor\Tests;
 
+use Dgtlss\OWASPAdvisor\Assessment\Advisories;
+use Dgtlss\OWASPAdvisor\Assessment\Knowledge;
 use Dgtlss\OWASPAdvisor\Data\Rule;
 
 final class RuleGuide extends TestCase
@@ -27,5 +29,28 @@ final class RuleGuide extends TestCase
             }
         }
         $this->assertNotFalse(file_put_contents(__DIR__.'/../docs/rules.md', rtrim($text)."\n"));
+    }
+
+    public function test_generate_advisory_guide(): void
+    {
+        $pack = app(Knowledge::class)->active();
+        $packages = [];
+        foreach ($pack['advisories'] as $id => $item) {
+            foreach (Advisories::packages($item) as $name) {
+                $packages[$name][$id] = $item;
+            }
+        }
+        ksort($packages);
+        $text = "# Advisory catalogue\n\n";
+        $text .= "Bundled guidance {$pack['version']} covers ".count($pack['advisories']).' checklists across '.count($packages)." Composer packages. A shared advisory appears under each relevant package. The links open the original notices.\n\n";
+        $text .= "Run `php artisan owasp:advisories <ID>` for the evidence checklist or `php artisan owasp:advisories --package=laravel/framework` to browse one package. See [reviewing advisories](assessments.md#remediation-and-warden) for filters and optional Warden linking. Catalogue entries alone do not indicate exposure.\n";
+        foreach ($packages as $package => $items) {
+            $text .= "\n## $package\n\n| Reference | Area | Verification focus |\n| --- | --- | --- |\n";
+            ksort($items);
+            foreach ($items as $id => $item) {
+                $text .= "| [$id]({$item['source']}) | {$item['category']} | {$item['title']} |\n";
+            }
+        }
+        $this->assertNotFalse(file_put_contents(__DIR__.'/../docs/advisories.md', $text));
     }
 }

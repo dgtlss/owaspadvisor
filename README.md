@@ -29,7 +29,8 @@ php artisan owasp:review --list
 php artisan owasp:review --profile=saas --area=tenancy
 php artisan owasp:review --area=privacy
 php artisan owasp:asvs --level=2 --details
-php artisan owasp:advisories --pending
+php artisan owasp:advisories --package=livewire/livewire
+php artisan owasp:advisories CVE-2025-54068
 php artisan owasp:coverage
 php artisan owasp:maturity
 ```
@@ -37,6 +38,18 @@ php artisan owasp:maturity
 Start with a profile, assign owners, attach evidence references and map existing PHPUnit or Pest results. Run `owasp:audit --profile=saas --level=2 --save` to capture the result. The local score, profile maturity and ASVS verification counts measure different things. None establishes security or certification.
 
 Read the [assessment guide](docs/assessments.md) for test mapping, coverage, advisory response, Warden imports and scoring. The [knowledge guide](docs/knowledge.md) covers offline use, signing and rollback.
+
+## Advisory follow-up
+
+The [offline catalogue](docs/advisories.md) includes 392 checklists across 52 Composer packages. Each guide links to its source, suggests an application-level test and asks for rollout and incident review evidence.
+
+```bash
+php artisan owasp:advisories --search="recovery" --category=A07
+php artisan owasp:advisories --tracked --pending
+php artisan owasp:advisories --warden=storage/warden.json --linked
+```
+
+Only the last command needs a Warden report. Find a guide by CVE, GitHub advisory ID or Packagist ID. Audits include guides with a matching Warden finding, recorded review or mapped test. Catalogue size has no effect on your score.
 
 ## Reports
 

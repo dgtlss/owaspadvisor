@@ -22,10 +22,10 @@
 </details>
 <details class="ledger">
     <summary>Advisory follow-up · {{ count($assessment['advisories']) }} guides</summary>
-    <p>These are follow-up guides. Inclusion alone says nothing about affected versions or exposure.</p>
+    <p>Inclusion alone does not establish exposure. Browse @isset($assessment['catalogue_total'])all {{ $assessment['catalogue_total'] }}@endisset guides with <code>php artisan owasp:advisories</code>.</p>
     @foreach($assessment['advisories'] as $key=>$guide)
-        <h3><a href="{{ $guide['source'] }}">{{ $key }}</a> · {{ $guide['status'] }}{{ $guide['linked']?' · Reported by Warden':'' }}</h3>
-        <p>{{ $guide['guidance'] }}</p>
+        <h3><a href="{{ $guide['source'] }}">{{ $key }}</a> · {{ $guide['title'] }} · {{ $guide['status'] }}{{ $guide['linked']?' · Reported by Warden':'' }}</h3>
+        <p>{{ implode(', ', \Dgtlss\OWASPAdvisor\Assessment\Advisories::packages($guide)) }} · {{ $guide['guidance'] }}</p>
         @foreach($guide['steps'] as $id=>$row)
             @include('owaspadvisor::record')
         @endforeach

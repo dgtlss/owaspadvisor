@@ -35,13 +35,21 @@ final class Assessment
             }
         }
         foreach ($pack['advisories'] as $key => $item) {
+            // Identifier-only additions keep evidence for unchanged checklist content valid.
+            $definition = $item;
+            unset($definition['packagist']);
+            $packages = Advisories::packages($item);
+            if (count($packages) > 1) {
+                $definition['packages'] = $packages;
+            }
+            $revision = Evidence::digest($definition);
             foreach ($item['steps'] as $step => $question) {
                 $rows[$key.'.'.$step] = [
                     'group' => $key,
                     'category' => $item['category'],
                     'question' => $question,
                     'area' => 'advisory',
-                    'revision' => Evidence::digest($item),
+                    'revision' => $revision,
                 ];
             }
         }
@@ -49,7 +57,7 @@ final class Assessment
         return $rows + $this->knowledge->requirements(3);
     }
 
-    public function build(?int $level = null, ?string $path = null): array
+    public function build(?int $level = null, ?string $path = null, bool $catalogue = false): array
     {
         $level ??= config('owaspadvisor.assessment.level');
         if ($level < 1 || $level > 3) {
@@ -57,7 +65,17 @@ final class Assessment
         }
         $pack = $this->knowledge->active();
         $external = $this->warden->read($path);
-        $data = $this->evidence->apply($this->definitions($pack));
+        $total = count($pack['advisories']);
+        $links = Advisories::links($pack['advisories'], $external['findings'] ?? []);
+        $reviews = $this->evidence->records();
+        $tracked = [];
+        foreach (array_keys($reviews + config('owaspadvisor.assessment.tests')) as $key) {
+            $tracked[explode('.', $key, 2)[0]] = true;
+        }
+        if (! $catalogue) {
+            $pack['advisories'] = array_intersect_key($pack['advisories'], $tracked + $links);
+        }
+        $data = $this->evidence->apply($this->definitions($pack), $reviews);
         $controls = $standard = $steps = $coverage = $categories = [];
         foreach ($data['rows'] as $id => $row) {
             if (isset($row['level'])) {
@@ -78,15 +96,10 @@ final class Assessment
         }
         $advisories = [];
         foreach ($pack['advisories'] as $id => $item) {
-            $linked = [];
-            foreach ($external['findings'] ?? [] as $finding) {
-                if ($finding['package'] === $item['package'] && array_intersect(array_map('strtoupper', [$id, ...$item['aliases']]), $finding['references'])) {
-                    $linked[] = $finding['fingerprint'];
-                }
-            }
+            $linked = $links[$id] ?? [];
             $statuses = array_column($steps[$id], 'status');
             $resolved = ! $linked && ! array_diff($statuses, ['manual', 'automatic', 'not-applicable']);
-            $advisories[$id] = array_replace($item, ['steps' => $steps[$id], 'linked' => $linked, 'status' => $resolved ? 'resolved' : 'pending']);
+            $advisories[$id] = array_replace($item, ['steps' => $steps[$id], 'linked' => $linked, 'tracked' => isset($tracked[$id]), 'status' => $resolved ? 'resolved' : 'pending']);
         }
         $verified = count(array_filter($controls, fn ($row) => in_array($row['status'], ['manual', 'automatic'], true)));
         $open = array_filter($controls, fn ($row) => $row['status'] !== 'not-applicable');
@@ -128,6 +141,7 @@ final class Assessment
             'coverage' => array_map($summary, $coverage),
             'test_run' => $data['test_run'],
             'maturity' => $maturity,
+            'catalogue_total' => $total,
             'advisories' => $advisories,
             'warden' => $external,
         ];

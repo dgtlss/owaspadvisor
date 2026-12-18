@@ -30,7 +30,7 @@ jobs:
           composer analyse
           composer benchmark
           composer rules
-          git diff --exit-code docs/rules.md
+          git diff --exit-code docs/rules.md docs/advisories.md
           composer create-project laravel/laravel /tmp/host "^13.0" --no-interaction
           cd /tmp/host
           composer config repositories.advisor path "$GITHUB_WORKSPACE"

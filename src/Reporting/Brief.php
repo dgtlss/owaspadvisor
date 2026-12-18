@@ -11,11 +11,11 @@ final class Brief
         $data = $report['assessment'];
         $actions = [];
         $scope = $data['controls'] + $data['asvs'];
-        foreach ($data['advisories'] as $item) {
-            if ($item['linked'] || array_filter(array_column($item['steps'], 'review'))) {
+        foreach ($data['advisories'] as $reference => $item) {
+            if ($item['linked'] || ($item['tracked'] ?? false) || array_filter(array_column($item['steps'], 'review'))) {
                 $scope += $item['steps'];
                 if ($item['status'] === 'pending') {
-                    $actions[] = ['id' => $item['package'], 'group' => 'Advisory follow-up', 'guidance' => $item['guidance'], 'status' => 'pending', 'owner' => $item['steps'][array_key_first($item['steps'])]['review']['owner'] ?? 'Unassigned', 'due' => null];
+                    $actions[] = ['id' => $reference, 'group' => $item['title'], 'guidance' => $item['guidance'], 'status' => 'pending', 'owner' => $item['steps'][array_key_first($item['steps'])]['review']['owner'] ?? 'Unassigned', 'due' => null];
                 }
             }
         }

@@ -72,7 +72,7 @@ final class WardenReport
             if (! preg_match('/^[0-9a-f]{64}$/D', $fingerprint) || ! is_string($f['id'] ?? null) || ! is_string($f['title'] ?? null) || ! Severity::tryFrom($f['severity'] ?? '')) {
                 throw new RuntimeException('Invalid finding.');
             }
-            preg_match_all('/\b(?:GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}|CVE-\d{4}-\d{4,})\b/i', implode(' ', [$f['id'], $f['reference'] ?? '', $f['title']]), $matches);
+            preg_match_all('/\b'.Advisories::REFERENCE.'\b/i', implode(' ', [$f['id'], $f['reference'] ?? '', $f['title']]), $matches);
             $row = [
                 'id' => $f['id'],
                 'fingerprint' => $fingerprint,

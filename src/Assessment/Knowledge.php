@@ -27,7 +27,7 @@ final class Knowledge
     private function unpack(?array $envelope): array
     {
         if ($envelope === null) {
-            return $this->files->json(self::DIR.'guidance.json');
+            return $this->validate($this->files->json(self::DIR.'guidance.json'));
         }
         $data = base64_decode($envelope['payload'] ?? '', true);
         $key = base64_decode((string) config('owaspadvisor.assessment.public_key'), true);
@@ -35,7 +35,12 @@ final class Knowledge
         if (! $data || ! $signature || ! $key || ! sodium_crypto_sign_verify_detached($signature, $data, $key)) {
             throw new RuntimeException('Invalid signature.');
         }
-        $pack = json_decode($data, true, 20, JSON_THROW_ON_ERROR);
+
+        return $this->validate(json_decode($data, true, 20, JSON_THROW_ON_ERROR));
+    }
+
+    private function validate(array $pack): array
+    {
         if (! preg_match('/^\d+\.\d+\.\d+$/D', $pack['version'] ?? '') || ! is_array($pack['questions'] ?? null) || ! is_array($pack['advisories'] ?? null) || ! $pack['questions'] || ! $pack['advisories']) {
             throw new RuntimeException('Invalid guidance.');
         }
@@ -44,6 +49,7 @@ final class Knowledge
                 throw new RuntimeException('Invalid question.');
             }
         }
+        $seen = [];
         foreach ($pack['advisories'] as $id => $item) {
             if (! is_array($item['steps'] ?? null) || ! is_array($item['aliases'] ?? null) || ! array_is_list($item['aliases']) || count(array_filter($item['aliases'], 'is_string')) !== count($item['aliases'])) {
                 throw new RuntimeException;
@@ -56,11 +62,36 @@ final class Knowledge
             if (! isset(Rule::CATEGORIES[$item['category']])) {
                 throw new RuntimeException;
             }
-            if (! preg_match('/^(CVE|GHSA)-[a-zA-Z0-9-]+$/D', $id) || ! str_starts_with($item['source'], 'https://') || ! filter_var($item['source'], FILTER_VALIDATE_URL) || empty($item['steps']['PATCH'])) {
+            if (! is_string($id) || ! preg_match('/^(CVE|GHSA)-/', $id) || ! str_starts_with($item['source'], 'https://') || ! filter_var($item['source'], FILTER_VALIDATE_URL) || empty($item['steps']['PATCH'])) {
                 throw new RuntimeException('Invalid advisory.');
             }
+            if (array_key_exists('packagist', $item) && ! is_array($item['packagist'])) {
+                throw new RuntimeException('Invalid package references.');
+            }
+            foreach ($item['packagist'] ?? [] as $reference => $name) {
+                if (! is_string($name) || ! is_string($reference) || ! str_starts_with($reference, 'PKSA-')) {
+                    throw new RuntimeException('Invalid Packagist reference.');
+                }
+            }
+            foreach ($item['aliases'] as $alias) {
+                if (str_starts_with(strtoupper($alias), 'PKSA-')) {
+                    throw new RuntimeException('Packagist references require a package.');
+                }
+            }
+            foreach (Advisories::packages($item) as $package) {
+                if (! preg_match('~^[a-z0-9][a-z0-9_.-]*/[a-z0-9][a-z0-9_.-]*$~D', $package)) {
+                    throw new RuntimeException('Invalid Composer package.');
+                }
+            }
+            foreach (Advisories::references($id, $item) as $reference) {
+                $key = strtoupper($reference);
+                if (isset($seen[$key]) || ! preg_match('/^'.Advisories::REFERENCE.'$/iD', $reference)) {
+                    throw new RuntimeException('Invalid or duplicate advisory reference.');
+                }
+                $seen[$key] = true;
+            }
             foreach ($item['steps'] as $step => $question) {
-                if (! preg_match('/^[A-Z0-9_]+$/D', $step) || ! is_string($question)) {
+                if (! is_string($step) || ! preg_match('/^[A-Z0-9_]+$/D', $step) || ! is_string($question) || trim($question) === '') {
                     throw new RuntimeException;
                 }
             }

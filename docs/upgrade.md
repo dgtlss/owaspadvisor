@@ -13,3 +13,7 @@
 Reinstall configuration after backing up published files. Route patterns are replaced by review areas, and the new assessment directory must be private. Republish **all** views, including report partials. Use a new report directory when switching from the preview so old snapshots retain their original meaning.
 
 Retire any local overrides, ignores and CI filters for removed rule IDs. Recreate baselines from [the remaining local policies](rules.md). Dependency, platform, source, route and overlapping deployment rules now belong exclusively to Warden. To carry over that coverage use Warden separately and supply its JSON artifact. Standalone Advisor never needs Warden and does not silently assume that omitted checks passed.
+
+### Advisory catalogue 1.1.0
+
+Audit snapshots now include only tracked and linked checklists. Use `owasp:advisories --json` for the full collection. The original two checklists retain their evidence IDs. If you use a locally installed signed catalogue it continues to override bundled guidance. Check its contents before relying on the new entries. Republish customised report views carefully to include the print margins and updated advisory section.

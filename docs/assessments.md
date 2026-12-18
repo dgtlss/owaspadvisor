@@ -59,7 +59,7 @@ The coverage numerator counts requirements with a unique current pass for every 
 ```bash
 php artisan warden:audit --format=json-v2.1 --output-file=storage/warden.json
 php artisan owasp:audit --warden=storage/warden.json --save
-php artisan owasp:advisories --warden=storage/warden.json --pending
+php artisan owasp:advisories --warden=storage/warden.json --linked --pending
 php artisan owasp:advisories CVE-2025-54068
 php artisan owasp:review CVE-2025-54068.PATCH --status=verified --owner=Release --evidence=DEPLOY-217
 php artisan owasp:advisories --resolved
@@ -69,7 +69,24 @@ The first command belongs to Warden. You can obtain that artifact from another b
 
 Advisor accepts Warden full JSON 2.0.0 and 2.1.0 and flags warden.partial.v1. It rejects unsupported schemas including redacted reports without fingerprints. It displays reported audit coverage, original rule IDs and unique fingerprints. Matching fingerprints with conflicting details fail import. Source-specific category mappings are guidance. Unrecognised IDs may remain unmapped. Errors, partial scope, age and inconsistent counts are shown as limitations. Check the artifact's project, revision, profile, scope and timestamp before use.
 
-The offline catalogue provides two initial application follow-ups, derived from [Laravel's proxy advisory](https://github.com/laravel/framework/security/advisories/GHSA-584h-q53v-xhgf) and [Livewire's component advisory](https://github.com/advisories/GHSA-29cq-5w36-x7w3). Pending means the checklist is open. It does not establish exposure. A matching package and CVE or GHSA reference associates a Warden finding with the checklist. Unmatched findings remain in the external report. A checklist closes only with current manual, mapped test or reasoned inapplicability evidence for every step and no corresponding finding in the supplied report. Closure documents a review decision, never independent confirmation that a patch was deployed.
+### Browsing the offline catalogue
+
+Open the [package index](advisories.md) or search locally. The catalogue includes historical notices. Check the linked source for applicability and current vendor instructions before assigning a review.
+
+```bash
+php artisan owasp:advisories --package=laravel/framework --category=A05
+php artisan owasp:advisories --search="signed" --details
+php artisan owasp:advisories GHSA-29cq-5w36-x7w3
+php artisan owasp:advisories PKSA-g5js-3ypd-k2kr
+php artisan owasp:advisories --tracked --pending --json
+```
+
+* `--package` matches a full Composer name. `--category` selects the OWASP review area. `--search` matches a phrase in references, package names, titles, guidance or questions. Filters combine.
+* An ID opens the full checklist. The last two ID examples both select `CVE-2025-54068`. Use the displayed step IDs for test mappings. `owasp:review` also accepts aliases such as `GHSA-29cq-5w36-x7w3.TEST` and stores the answer under the canonical ID. The advisory area lists steps by default. Choose one to start an interactive review.
+* `--tracked` includes recorded reviews for the selected profile and configured test mappings. `--linked` requires a supplied or configured Warden report. Advisor matches the Composer package and a CVE, GHSA or package-specific PKSA reference. A shared checklist retains every distinct matching fingerprint. Other findings remain in the external evidence section.
+* A normal audit includes only tracked or linked checklists. The JSON field `assessment.catalogue_total` gives the full count. Use `owasp:advisories --json` to export the whole library with steps and evidence.
+
+**Pending means the checklist is open.** A fresh catalogue starts with all guides pending, even in an application with no matching dependencies. A checklist closes only with current manual, mapped test or reasoned inapplicability evidence for every step and no corresponding finding in the supplied report. Closure records the team's review decision. Warden remains responsible for scanning and release decisions.
 
 ## Maturity and reporting
 

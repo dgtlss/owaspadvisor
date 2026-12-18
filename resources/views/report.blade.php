@@ -116,7 +116,7 @@ footer p{max-width:72ch}
  footer{flex-direction:column}
 }
 @media print{
- @page{margin:14mm}
+ @page{margin:16mm}
  main,header,footer{padding:0;max-width:none}
  body{font-size:10pt}nav,.tools{display:none}
  header{min-height:40px}.heading{flex-direction:row;padding:14px 0}
@@ -128,7 +128,9 @@ footer p{max-width:72ch}
  .heading aside{font-size:12px}
  dl{margin:10px 18px;grid-template-columns:82px 1fr;gap:4px 10px}
  .state:before{print-color-adjust:exact}
- footer{margin-top:24px;padding:12px 0}
+ footer{margin-top:10px;padding:6px 0;break-inside:avoid}
+ footer span{white-space:nowrap}
+ .entry dl{margin-block:8px}
 }
 .ledger{border-bottom:1px solid var(--line);padding:12px 0}
 .ledger summary{display:flex;align-items:center;gap:9px;font-weight:550;color:var(--blue)}

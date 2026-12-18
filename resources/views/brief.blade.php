@@ -18,7 +18,18 @@ th{background:#f3f6fa;font-weight:600}
 tr{break-inside:avoid}
 footer{margin-top:36px;border-top:1px solid #bcc9d4;border-bottom:0;font-size:13px}
 @media(max-width:560px){table{font-size:12px;table-layout:fixed}th,td{padding:6px 3px}}
-@media print{button{display:none}body{padding:0;font-size:10pt}td,th{font-size:10pt;padding:5px}h2{margin:15px 0 5px}footer{margin-top:18px}header,footer{padding:8px 0}h1{margin:12px 0 5px}}
+@media print{
+    @page{margin:16mm}
+    button{display:none}
+    body{padding:0;font-size:10pt;line-height:1.4}
+    td,th{font-size:10pt;padding:5px;overflow-wrap:normal}
+    th,td:last-child{white-space:nowrap}
+    td:first-child{overflow-wrap:break-word}
+    h2{margin:15px 0 5px}
+    footer{margin-top:18px;break-inside:avoid}
+    header,footer{padding:8px 0}
+    h1{margin:12px 0 5px}
+}
 </style>
 </head>
 <body>

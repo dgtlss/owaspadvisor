@@ -2,6 +2,8 @@
 
 ## Unreleased — 2.0.0
 
+* Expanded offline guidance to 392 advisory checklists across 52 packages. Added package, category, text and evidence filters, CVE/GHSA/PKSA lookup and package-specific Warden links.
+* Limited audit reports to tracked and linked advisory checklists and added 16 mm print margins for all audiences.
 * Introduced independently selectable policy rules, typed findings, configuration profiles and application review profiles.
 * Removed overlapping dependency, source and deployment scans from the v2 preview. Import optional Warden artifacts for external evidence.
 * Added complete ASVS 5.0.0 data, JUnit mapping, time-limited manual reviews, privacy and tenancy checklists, maturity, audience reports, sign-off and signed catalogue updates.

@@ -97,9 +97,9 @@ final class Evidence
         $this->files->change($this->files->path('tests'), fn () => $run);
     }
 
-    public function apply(array $definitions): array
+    public function apply(array $definitions, ?array $reviews = null): array
     {
-        $reviews = $this->records();
+        $reviews ??= $this->records();
         $path = $this->files->path('tests');
         $run = is_file($path) ? $this->files->json($path) : [];
         $age = time() - ($run['modified'] ?? 0);

@@ -2,6 +2,7 @@
 
 namespace Dgtlss\OWASPAdvisor\Commands;
 
+use Dgtlss\OWASPAdvisor\Assessment\Advisories;
 use Dgtlss\OWASPAdvisor\Assessment\Assessment;
 use Dgtlss\OWASPAdvisor\Assessment\Evidence;
 use Dgtlss\OWASPAdvisor\Assessment\Knowledge;
@@ -16,13 +17,21 @@ final class ReviewCommand extends AssessmentCommand
     {
         $knowledge = app(Knowledge::class);
         $evidence = app(Evidence::class);
-        $all = app(Assessment::class)->definitions($knowledge->active());
+        $pack = $knowledge->active();
         $id = $this->argument('id');
+        if ($id !== null && preg_match('/^('.Advisories::REFERENCE.')\.([a-z0-9_]+)$/iD', $id, $match)) {
+            $key = Advisories::resolve($pack['advisories'], $match[1]);
+            $id = $key.'.'.strtoupper($match[2]);
+            $pack['advisories'] = [$key => $pack['advisories'][$key]];
+        } elseif ($id !== null || $this->option('area') !== 'advisory') {
+            $pack['advisories'] = [];
+        }
+        $all = app(Assessment::class)->definitions($pack);
         $rows = $id === null ? array_filter($all, fn ($row) => ($row['area'] ?? 'asvs') === $this->option('area')) : array_intersect_key($all, [$id => true]);
         if (! $rows) {
             throw new \RuntimeException('Unknown requirement or area for this profile.');
         }
-        $interactive = $this->input->isInteractive() && ! $this->option('json');
+        $interactive = $this->input->isInteractive() && ! $this->option('json') && ($id !== null || $this->option('area') !== 'advisory');
         if (! $this->option('list') && ($interactive || $this->option('status') !== null)) {
             if (! $id && $this->option('status') !== null) {
                 throw new \RuntimeException('Supply a single requirement ID.');
