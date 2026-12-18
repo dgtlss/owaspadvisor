@@ -10,7 +10,12 @@ final class Advisories
 
     public static function packages(array $item): array
     {
-        return array_values(array_unique([$item['package'], ...array_values($item['packagist'] ?? [])]));
+        $packages = [$item['package'], ...array_values($item['packagist'] ?? [])];
+        foreach ($item['publications'] ?? [] as $record) {
+            $packages = [...$packages, ...$record['packages']];
+        }
+
+        return array_values(array_unique($packages));
     }
 
     public static function references(string $id, array $item): array

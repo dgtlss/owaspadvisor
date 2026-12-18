@@ -24,7 +24,7 @@ final class Knowledge
         return $this->unpack(is_file($path) ? $this->files->json($path)['current'] : null);
     }
 
-    private function unpack(?array $envelope): array
+    private function unpack(?array $envelope, bool $install = false): array
     {
         if ($envelope === null) {
             return $this->validate($this->files->json(self::DIR.'guidance.json'));
@@ -36,10 +36,10 @@ final class Knowledge
             throw new RuntimeException('Invalid signature.');
         }
 
-        return $this->validate(json_decode($data, true, 20, JSON_THROW_ON_ERROR));
+        return $this->validate(json_decode($data, true, 20, JSON_THROW_ON_ERROR), ! $install);
     }
 
-    private function validate(array $pack): array
+    private function validate(array $pack, bool $allowLegacy = false): array
     {
         if (! preg_match('/^\d+\.\d+\.\d+$/D', $pack['version'] ?? '') || ! is_array($pack['questions'] ?? null) || ! is_array($pack['advisories'] ?? null) || ! $pack['questions'] || ! $pack['advisories']) {
             throw new RuntimeException('Invalid guidance.');
@@ -49,6 +49,11 @@ final class Knowledge
                 throw new RuntimeException('Invalid question.');
             }
         }
+        $legacy = $allowLegacy && ! isset($pack['synced_at']);
+        if (! $legacy) {
+            Provenance::date($pack['synced_at'] ?? null);
+        }
+        $watch = $this->files->json(self::DIR.'watchlist.json');
         $seen = [];
         foreach ($pack['advisories'] as $id => $item) {
             if (! is_array($item['steps'] ?? null) || ! is_array($item['aliases'] ?? null) || ! array_is_list($item['aliases']) || count(array_filter($item['aliases'], 'is_string')) !== count($item['aliases'])) {
@@ -89,6 +94,9 @@ final class Knowledge
                     throw new RuntimeException('Invalid or duplicate advisory reference.');
                 }
                 $seen[$key] = true;
+            }
+            if (! $legacy || isset($item['publications']) || isset($item['verification'])) {
+                Provenance::validate($id, $item, $watch);
             }
             foreach ($item['steps'] as $step => $question) {
                 if (! is_string($step) || ! preg_match('/^[A-Z0-9_]+$/D', $step) || ! is_string($question) || trim($question) === '') {
@@ -138,7 +146,7 @@ final class Knowledge
         if (! is_array($envelope) || array_diff(array_keys($envelope), ['signature', 'payload']) || strlen(json_encode($envelope, JSON_THROW_ON_ERROR)) > 4194304) {
             throw new RuntimeException;
         }
-        $pack = $this->unpack($envelope);
+        $pack = $this->unpack($envelope, true);
         $areas = array_column($pack['questions'], 0);
         foreach (config('owaspadvisor.profiles') as $profile) {
             if (array_diff($profile, $areas)) {

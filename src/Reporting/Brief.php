@@ -15,7 +15,15 @@ final class Brief
             if ($item['linked'] || ($item['tracked'] ?? false) || array_filter(array_column($item['steps'], 'review'))) {
                 $scope += $item['steps'];
                 if ($item['status'] === 'pending') {
-                    $actions[] = ['id' => $reference, 'group' => $item['title'], 'guidance' => $item['guidance'], 'status' => 'pending', 'owner' => $item['steps'][array_key_first($item['steps'])]['review']['owner'] ?? 'Unassigned', 'due' => null];
+                    $actions[] = [
+                        'id' => $reference,
+                        'group' => $item['title'],
+                        'guidance' => 'OWASP Advisor checklist · '.$item['guidance'],
+                        'publications' => $item['publications'] ?? [],
+                        'status' => 'pending',
+                        'owner' => $item['steps'][array_key_first($item['steps'])]['review']['owner'] ?? 'Unassigned',
+                        'due' => null,
+                    ];
                 }
             }
         }

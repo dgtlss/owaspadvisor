@@ -2,3 +2,4 @@
 /tests export-ignore
 /docs/report.png export-ignore
 /phpstan.neon export-ignore
+/tools/catalogue export-ignore

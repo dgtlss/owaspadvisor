@@ -1,19 +1,41 @@
 # Maintaining guidance
 
-The package works without a server or network. The versioned [guidance catalogue](../resources/knowledge/guidance.json) contains application questions and advisory checklists. The ASVS dataset ships separately and is updated only with reviewed package releases.
+Advisor ships a versioned [offline snapshot](../resources/knowledge/guidance.json). Normal audits, reviews and reports never call an advisory service. Applications receive new snapshots through Composer releases. The ASVS dataset ships separately.
 
 ## Maintaining the advisory catalogue
 
-The [package index](advisories.md) lists the vendor or GitHub source for each entry. The bundled selection uses [Packagist advisory metadata](https://packagist.org/apidoc#list-security-advisories), [GitHub reviewed records](https://github.com/advisories) and maintainer notices. It is a curated snapshot, with no automatic refresh or completeness guarantee.
+Use the [package index](advisories.md) to inspect the sources behind a checklist.
 
-1. Check the maintainer notice, affected package names and identifiers. Reconcile conflicting references by subject and check for withdrawals or duplicates. Keep the existing canonical CVE or GHSA when adding aliases.
-2. Write a short title, an OWASP review category, original remediation guidance and a specific regression question. Include rollout (`PATCH`) and follow-up (`REVIEW`) questions. Keep affected ranges, scoring and dependency discovery in Warden.
-3. Add shared identifiers to `aliases`. Map each known PKSA ID to its specific Composer package in `packagist`. A shared notice has one checklist and may have several package mappings. Additional Packagist IDs for an existing package preserve prior evidence. A change to the set of covered packages requires review.
-4. Increment the guidance version, update the catalogue integrity assertions, run `composer rules` to regenerate the index and run `composer test`. The same identifier checks apply to bundled and signed guidance.
+* [GitHub-reviewed advisories](https://docs.github.com/en/code-security/security-advisories/working-with-global-security-advisories-from-the-github-advisory-database/about-the-github-advisory-database) are the primary source. We require a reviewed Composer record, a GitHub review date and a matching package.
+* Published maintainer notices can appear before GitHub review. We accept them only from the repository and package pairs in the [watchlist](../resources/knowledge/watchlist.json). The CLI and reports label these separately. Check the maintainer's current instructions for fixes and affected versions.
+* [Packagist](https://packagist.org/apidoc#list-security-advisories) supplies package-specific PKSA references. A reference must resolve to a single supported checklist for that package. Conflicts go to the [review queue](../tools/catalogue/review.json).
+* Advisor authors the verification focus, questions, OWASP category and related [ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release) and [Cheat Sheet Series](https://cheatsheetseries.owasp.org/) references. These are suggested controls. Neither GitHub nor OWASP endorses the mapping. A completed checklist does not establish ASVS compliance.
+
+The snapshot stores upstream publication and modification dates. Its `synced_at` value records the UTC time of the refresh that changed the shipped data. Unchanged runs keep the previous snapshot and version. For the most recent check see the [Actions history](https://github.com/dgtlss/owaspadvisor/actions/workflows/catalogue.yml). This is a selected collection and can lag newly published notices.
+
+### Refresh and review
+
+The [workflow](../.github/workflows/catalogue.yml) reconciles the entire watchlist daily at 05:23 UTC on the default branch. GitHub requires [scheduled and manually dispatched workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows) to exist on the default branch. Pushes to `v2` that change the tooling, watchlist or workflow run a read-only preview. They upload the proposed snapshot, index and review queue as an Actions artifact.
+
+On the default branch, changed results produce a review branch named `automation/advisory-catalogue` and a comparison link in the job summary. The workflow never overwrites an existing proposal. Review the latest artifact if a proposal is already open. Delete the proposal branch after merging or closing it. Draft PR creation is optional and requires both `ADVISOR_OPEN_PRS=true` as an Actions variable and repository permission for Actions to create pull requests. The workflow has no automatic merge, tag or release step.
+
+For a manual refresh in a checkout use Python 3.9+, curl, an authenticated GitHub CLI supporting `gh api --paginate --slurp`, and the normal Composer development dependencies. The fetch uses the public [global](https://docs.github.com/en/rest/security-advisories/global-advisories) and [repository](https://docs.github.com/en/rest/security-advisories/repository-advisories) advisory APIs. No target application, lockfile, Warden installation or signing key is needed.
+
+```bash
+python3 -m unittest discover -s tools/catalogue
+python3 tools/catalogue/sync.py
+composer rules
+composer test
+git diff -- resources/knowledge/guidance.json docs/advisories.md tools/catalogue/review.json
+```
+
+1. Review new records and conflicts in `tools/catalogue/review.json`. The tool suggests existing control templates by CWE where available. New records stay outside the active catalogue until a maintainer reviews the primary notice and maps it. A withdrawn notice is excluded from the proposed snapshot. A missing mapped publication without a withdrawal fails the refresh. Check the upstream status before changing a mapping.
+2. Edit [mappings.json](../tools/catalogue/mappings.json) to approve a checklist. Keep the original key stable, list verified GHSA IDs and the exact watched packages, select a [template](../tools/catalogue/templates.json), and write a short verification focus and specific test question. Keep package order stable. Include no ranges, severity ratings or independent fix recommendations.
+3. Run the refresh and tests again. Inspect all proposed additions and removals. Merge through normal review and ship the approved snapshot through a package release. No user application participates in the refresh.
 
 ## Optional distribution
 
-Teams can distribute a complete replacement JSON catalogue through a local artifact or a configured HTTPS feed. There is no default remote service. Keep a copy of the bundled structure, use a higher three-part version and retain stable IDs. Review each change against vendor guidance and add a source URL. Changed controls and advisory definitions require fresh evidence.
+Teams can distribute a complete replacement JSON catalogue through a local artifact or a configured HTTPS feed. There is no default remote service. Keep a copy of the bundled structure, use a higher three-part version and retain stable IDs. Keep the upstream publication metadata and verification mapping for every checklist. The offline validator checks the source structure and allowlist. The signer remains responsible for verifying the data against the upstream records. Changed controls and advisory definitions require fresh evidence.
 
 On a controlled signing host use an Ed25519 key from your organisation's signing system. Give the helper the base64-encoded 64-byte Sodium secret over standard input. Never store the private key with the application.
 

@@ -1,0 +1,216 @@
+{
+  "packages": [
+    "backpack/crud",
+    "barryvdh/laravel-debugbar",
+    "barryvdh/laravel-dompdf",
+    "beyondcode/laravel-websockets",
+    "dedoc/scramble",
+    "doctrine/dbal",
+    "dompdf/dompdf",
+    "facade/ignition",
+    "filament/actions",
+    "filament/filament",
+    "filament/forms",
+    "filament/infolists",
+    "filament/notifications",
+    "filament/spatie-laravel-media-library-plugin",
+    "filament/support",
+    "filament/tables",
+    "filament/widgets",
+    "firebase/php-jwt",
+    "fruitcake/laravel-debugbar",
+    "guzzlehttp/guzzle",
+    "guzzlehttp/psr7",
+    "inertiajs/inertia-laravel",
+    "intervention/image",
+    "laravel/ai",
+    "laravel/boost",
+    "laravel/breeze",
+    "laravel/cashier",
+    "laravel/cashier-paddle",
+    "laravel/envoy",
+    "laravel/fortify",
+    "laravel/framework",
+    "laravel/horizon",
+    "laravel/installer",
+    "laravel/jetstream",
+    "laravel/lumen-framework",
+    "laravel/mcp",
+    "laravel/nova",
+    "laravel/octane",
+    "laravel/passport",
+    "laravel/pennant",
+    "laravel/prompts",
+    "laravel/pulse",
+    "laravel/reverb",
+    "laravel/roster",
+    "laravel/sail",
+    "laravel/sanctum",
+    "laravel/scout",
+    "laravel/serializable-closure",
+    "laravel/socialite",
+    "laravel/telescope",
+    "laravel/tinker",
+    "laravel/ui",
+    "laravel/valet",
+    "lcobucci/jwt",
+    "league/commonmark",
+    "league/flysystem",
+    "league/oauth2-client",
+    "league/oauth2-server",
+    "livewire/flux",
+    "livewire/livewire",
+    "livewire/volt",
+    "maatwebsite/excel",
+    "maatwebsite/laravel-excel",
+    "monolog/monolog",
+    "nesbot/carbon",
+    "nunomaduro/collision",
+    "openspout/openspout",
+    "orchid/platform",
+    "php-open-source-saver/jwt-auth",
+    "phpoffice/phpspreadsheet",
+    "pragmarx/google2fa",
+    "predis/predis",
+    "pusher/pusher-php-server",
+    "ramsey/uuid",
+    "socialiteproviders/manager",
+    "spatie/browsershot",
+    "spatie/image",
+    "spatie/laravel-activitylog",
+    "spatie/laravel-backup",
+    "spatie/laravel-data",
+    "spatie/laravel-ignition",
+    "spatie/laravel-markdown",
+    "spatie/laravel-medialibrary",
+    "spatie/laravel-multitenancy",
+    "spatie/laravel-pdf",
+    "spatie/laravel-permission",
+    "spatie/laravel-query-builder",
+    "spatie/laravel-ray",
+    "spatie/laravel-responsecache",
+    "spatie/laravel-settings",
+    "spatie/laravel-sitemap",
+    "spatie/laravel-webhook-client",
+    "stancl/tenancy",
+    "symfony/console",
+    "symfony/error-handler",
+    "symfony/http-client",
+    "symfony/http-foundation",
+    "symfony/http-kernel",
+    "symfony/mailer",
+    "symfony/mime",
+    "symfony/process",
+    "symfony/routing",
+    "symfony/serializer",
+    "symfony/uid",
+    "symfony/yaml",
+    "tightenco/ziggy",
+    "tymon/jwt-auth",
+    "yajra/laravel-datatables-oracle"
+  ],
+  "publishers": {
+    "CarbonPHP/carbon": [
+      "nesbot/carbon"
+    ],
+    "Laravel-Backpack/CRUD": [
+      "backpack/crud"
+    ],
+    "PHPOffice/PhpSpreadsheet": [
+      "phpoffice/phpspreadsheet"
+    ],
+    "dedoc/scramble": [
+      "dedoc/scramble"
+    ],
+    "doctrine/dbal": [
+      "doctrine/dbal"
+    ],
+    "dompdf/dompdf": [
+      "dompdf/dompdf"
+    ],
+    "filamentphp/filament": [
+      "filament/actions",
+      "filament/filament",
+      "filament/forms",
+      "filament/infolists",
+      "filament/notifications",
+      "filament/support",
+      "filament/tables"
+    ],
+    "guzzle/guzzle": [
+      "guzzlehttp/guzzle"
+    ],
+    "guzzle/psr7": [
+      "guzzlehttp/psr7"
+    ],
+    "laravel/ai": [
+      "laravel/ai"
+    ],
+    "laravel/boost": [
+      "laravel/boost"
+    ],
+    "laravel/cashier-stripe": [
+      "laravel/cashier"
+    ],
+    "laravel/framework": [
+      "laravel/framework"
+    ],
+    "laravel/mcp": [
+      "laravel/mcp"
+    ],
+    "laravel/octane": [
+      "laravel/octane"
+    ],
+    "laravel/passport": [
+      "laravel/passport"
+    ],
+    "laravel/pulse": [
+      "laravel/pulse"
+    ],
+    "laravel/reverb": [
+      "laravel/reverb"
+    ],
+    "laravel/valet": [
+      "laravel/valet"
+    ],
+    "lcobucci/jwt": [
+      "lcobucci/jwt"
+    ],
+    "livewire/livewire": [
+      "livewire/livewire"
+    ],
+    "livewire/volt": [
+      "livewire/volt"
+    ],
+    "orchidsoftware/platform": [
+      "orchid/platform"
+    ],
+    "predis/predis": [
+      "predis/predis"
+    ],
+    "spatie/laravel-medialibrary": [
+      "spatie/laravel-medialibrary"
+    ],
+    "symfony/symfony": [
+      "symfony/error-handler",
+      "symfony/http-client",
+      "symfony/http-foundation",
+      "symfony/http-kernel",
+      "symfony/mailer",
+      "symfony/mime",
+      "symfony/process",
+      "symfony/routing",
+      "symfony/serializer",
+      "symfony/yaml"
+    ],
+    "thephpleague/commonmark": [
+      "league/commonmark"
+    ],
+    "thephpleague/flysystem": [
+      "league/flysystem"
+    ],
+    "yajra/laravel-datatables": [
+      "yajra/laravel-datatables-oracle"
+    ]
+  }
+}

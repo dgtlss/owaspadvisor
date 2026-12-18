@@ -41,10 +41,12 @@ Read the [assessment guide](docs/assessments.md) for test mapping, coverage, adv
 
 ## Advisory follow-up
 
-The [offline catalogue](docs/advisories.md) includes 392 checklists across 52 Composer packages. Each guide links to its source, suggests an application-level test and asks for rollout and incident review evidence.
+The [offline catalogue](docs/advisories.md) links each checklist to GitHub-reviewed records or published notices from recognised package maintainers. Packagist supplies cross-references. Use the linked notices for affected versions and official fixes.
+
+Advisor supplies application-level verification questions and related OWASP ASVS and Cheat Sheet references. The [refresh workflow](docs/knowledge.md) runs in the package repository. Your application receives the reviewed snapshot through Composer.
 
 ```bash
-php artisan owasp:advisories --search="recovery" --category=A07
+php artisan owasp:advisories --reviewed --search="recovery" --category=A07
 php artisan owasp:advisories --tracked --pending
 php artisan owasp:advisories --warden=storage/warden.json --linked
 ```

@@ -4,12 +4,14 @@ namespace Dgtlss\OWASPAdvisor\Commands;
 
 use Dgtlss\OWASPAdvisor\Assessment\Advisories;
 use Dgtlss\OWASPAdvisor\Assessment\Assessment;
+use Dgtlss\OWASPAdvisor\Assessment\Provenance;
 
 final class AdvisoriesCommand extends AssessmentCommand
 {
     protected $signature = 'owasp:advisories {id? : CVE, GHSA or PKSA identifier}
         {--package= : Exact Composer package} {--category= : OWASP category, e.g. A01}
         {--search= : Text in a title, identifier, package, guidance or checklist}
+        {--reviewed : Require GitHub-reviewed coverage for every mapped package}
         {--linked : Only entries linked to supplied Warden findings}
         {--tracked : Only entries with reviews or mapped tests}
         {--details : Include sources and checklist steps in the list}
@@ -35,7 +37,7 @@ final class AdvisoriesCommand extends AssessmentCommand
         $package = strtolower(trim((string) $this->option('package')));
         $category = strtoupper(trim((string) $this->option('category')));
         $search = trim((string) $this->option('search'));
-        $lines = [];
+        $lines = ['Catalogue snapshot · '.($data['catalogue_synced_at'] ?? 'legacy guidance')];
         if ($data['warden']) {
             $lines[] = 'Warden coverage · '.(implode(', ', $data['warden']['limitations']) ?: 'reported audits only');
         }
@@ -44,6 +46,7 @@ final class AdvisoriesCommand extends AssessmentCommand
             $references = Advisories::references($key, $item);
             if (($package !== '' && ! in_array($package, $packages, true))
                 || ($category !== '' && $item['category'] !== $category)
+                || ($this->option('reviewed') && ! Provenance::reviewed($item))
                 || ($this->option('linked') && ! $item['linked'])
                 || ($this->option('tracked') && ! $item['tracked'])
                 || ($this->option('pending') && $item['status'] !== 'pending')
@@ -53,9 +56,23 @@ final class AdvisoriesCommand extends AssessmentCommand
 
                 continue;
             }
-            $lines[] = "$key   {$item['category']}   ".implode(', ', $packages)."   {$item['status']}   {$item['title']}".($item['linked'] ? '   [Warden]' : '');
+            $publisher = Provenance::label($item['publications'][0] ?? []);
+            if ($publisher === 'GitHub-reviewed' && ! Provenance::reviewed($item)) {
+                $publisher = 'Mixed sources';
+            }
+            $lines[] = "$key   $publisher   {$item['category']}   ".implode(', ', $packages)."   {$item['status']}   {$item['title']}".($item['linked'] ? '   [Warden]' : '');
             if ($id !== null || $this->option('details')) {
-                $lines[] = $item['source'];
+                foreach ($item['publications'] ?? [] as $record) {
+                    $lines[] = Provenance::label($record).' · '.implode(', ', $record['packages']).' · published '.$record['published_at'].' · updated '.$record['updated_at'];
+                    $lines[] = $record['url'];
+                }
+                if (! in_array($item['source'], array_column($item['publications'] ?? [], 'url'), true)) {
+                    $lines[] = $item['source'];
+                }
+                if ($mapping = $item['verification'] ?? null) {
+                    $lines[] = 'OWASP Advisor checklist · Related ASVS 5.0.0 section '.$mapping['section'];
+                    $lines[] = $mapping['cheat_sheet'];
+                }
                 $lines[] = implode(' · ', $references);
                 $lines[] = $item['guidance'];
                 foreach ($item['steps'] as $step => $row) {
@@ -70,6 +87,6 @@ final class AdvisoriesCommand extends AssessmentCommand
             $lines[] = 'Open a checklist with php artisan owasp:advisories <ID>';
         }
 
-        return $this->emit(['items' => $items, 'catalogue_total' => $data['catalogue_total'], 'limitations' => $data['warden']['limitations'] ?? null], $lines);
+        return $this->emit(['items' => $items, 'catalogue_total' => $data['catalogue_total'], 'synced_at' => $data['catalogue_synced_at'], 'limitations' => $data['warden']['limitations'] ?? null], $lines);
     }
 }

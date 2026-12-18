@@ -17,3 +17,9 @@ Retire any local overrides, ignores and CI filters for removed rule IDs. Recreat
 ### Advisory catalogue 1.1.0
 
 Audit snapshots now include only tracked and linked checklists. Use `owasp:advisories --json` for the full collection. The original two checklists retain their evidence IDs. If you use a locally installed signed catalogue it continues to override bundled guidance. Check its contents before relying on the new entries. Republish customised report views carefully to include the print margins and updated advisory section.
+
+### Advisory catalogue 1.2.0
+
+Checklists now include upstream publications and separate Advisor verification mappings. Eleven conflicting legacy PKSA references were excluded from automatic linking. Use the confirmed GHSA or CVE and package where available. The original Laravel proxy and Livewire guides now direct readers to vendor instructions instead of embedding fix versions. Previous answers for those two changed definitions remain in history and need review. Adding publication dates alone leaves evidence current.
+
+Previously installed signed catalogues remain readable and are labelled as legacy when provenance is unavailable. Newly installed guidance must include the snapshot date, recognised publications and verification mappings. Keep `resources/knowledge/watchlist.json` with the package. Republish the updated views if you customise the reports.

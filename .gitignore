@@ -5,3 +5,4 @@
 /.pint.cache
 /.DS_Store
 /build/
+/tools/catalogue/__pycache__/

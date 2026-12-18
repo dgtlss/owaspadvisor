@@ -67,7 +67,11 @@ footer{margin-top:36px;border-top:1px solid #bcc9d4;border-bottom:0;font-size:13
 <h2>Follow-up actions</h2>
 <table><thead><tr><th>Reference</th><th>Area</th><th>Outcome</th><th>Owner</th><th>Due</th></tr></thead><tbody>
 @forelse($brief['actions'] as $item)
-<tr><td>{{ $item['id'] }}</td><td>{{ $item['group'] }}<br><small>{{ $item['guidance'] }}</small></td><td>{{ $item['status'] }}</td><td>{{ $item['owner'] }}</td><td>{{ $item['due']??'—' }}</td></tr>
+<tr><td>{{ $item['id'] }}</td><td>{{ $item['group'] }}<br><small>{{ $item['guidance'] }}</small>
+@foreach($item['publications'] ?? [] as $notice)
+<br><small><a href="{{ $notice['url'] }}">{{ \Dgtlss\OWASPAdvisor\Assessment\Provenance::label($notice) }}</a> · {{ substr($notice['updated_at'], 0, 10) }}</small>
+@endforeach
+</td><td>{{ $item['status'] }}</td><td>{{ $item['owner'] }}</td><td>{{ $item['due']??'—' }}</td></tr>
 @empty<tr><td colspan="5">No recorded exceptions requiring follow-up.</td></tr>@endforelse
 </tbody></table>
 @if($brief['resolved'])<p>Previously observed rule IDs · {{ implode(', ',$brief['resolved']) }}</p>@endif

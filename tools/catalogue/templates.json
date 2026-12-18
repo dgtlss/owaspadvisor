@@ -1,0 +1,377 @@
+{
+  "patch": "Has the release owner recorded the vendor fix or mitigation and verified its rollout to all affected environments?",
+  "controls": {
+    "ACCESS": {
+      "category": "A01",
+      "guidance": "Enforce policy checks on the server for each operation and resource. Repeat the check on subsequent requests.",
+      "review": "Has the owner reviewed affected access logs and investigated unexpected changes?",
+      "asvs_section": "V8.2",
+      "cheat_sheet": "Authorization",
+      "cwes": [
+        "CWE-284",
+        "CWE-285",
+        "CWE-639",
+        "CWE-749",
+        "CWE-862",
+        "CWE-863"
+      ]
+    },
+    "AUTH": {
+      "category": "A07",
+      "guidance": "Trace identity resolution from credentials to the authenticated principal. Require fresh proof for sensitive account changes.",
+      "review": "Has the owner checked sign-in records and revoked any suspect sessions?",
+      "asvs_section": "V6.3",
+      "cheat_sheet": "Authentication",
+      "cwes": [
+        "CWE-287",
+        "CWE-288",
+        "CWE-306"
+      ]
+    },
+    "CACHE": {
+      "category": "A01",
+      "guidance": "Compare cache keys, vary rules and privacy headers at every layer. Keep personalised responses out of shared storage.",
+      "review": "Have affected entries been purged and any cross-user disclosure assessed?",
+      "asvs_section": "V14.2",
+      "cheat_sheet": "HTTP_Headers",
+      "cwes": [
+        "CWE-524",
+        "CWE-525"
+      ]
+    },
+    "CODE": {
+      "category": "A05",
+      "guidance": "Restrict execution to reviewed application code. Run the affected workload with minimal filesystem and service permissions.",
+      "review": "Has the team checked for unexpected processes or writes and reviewed exposed credentials?",
+      "asvs_section": "V1.3",
+      "cheat_sheet": "Injection_Prevention",
+      "cwes": [
+        "CWE-94",
+        "CWE-95"
+      ]
+    },
+    "CONFIG": {
+      "category": "A02",
+      "guidance": "Set the environment at deployment and limit request-time overrides. Rebuild cached configuration before restarting workers.",
+      "review": "Has the deployer confirmed production settings across all serving processes?",
+      "asvs_section": "V13.1",
+      "cheat_sheet": "REST_Security",
+      "cwes": []
+    },
+    "COOKIE": {
+      "category": "A07",
+      "guidance": "Limit cookie scope to the intended host and secure transport. Review persistence and invalidation across requests.",
+      "review": "Has the owner checked for unintended recipients and invalidated exposed sessions?",
+      "asvs_section": "V3.3",
+      "cheat_sheet": "Session_Management",
+      "cwes": [
+        "CWE-614",
+        "CWE-1004"
+      ]
+    },
+    "CRYPTO": {
+      "category": "A04",
+      "guidance": "Use maintained cryptographic APIs with explicit key and algorithm settings. Reject verification or encryption errors safely.",
+      "review": "Have affected keys, tokens and stored data been reviewed for rotation or replacement?",
+      "asvs_section": "V11.2",
+      "cheat_sheet": "Cryptographic_Storage",
+      "cwes": [
+        "CWE-327",
+        "CWE-328"
+      ]
+    },
+    "DEBUG": {
+      "category": "A02",
+      "guidance": "Keep examples, debugging views and interactive tooling out of public deployments. Check the actual web root and registered routes.",
+      "review": "Have access records and any sensitive diagnostic output been reviewed?",
+      "asvs_section": "V13.4",
+      "cheat_sheet": "Error_Handling",
+      "cwes": [
+        "CWE-209",
+        "CWE-489"
+      ]
+    },
+    "DESER": {
+      "category": "A08",
+      "guidance": "Accept only expected data structures from a trusted source. Remove legacy object decoding at untrusted boundaries.",
+      "review": "Have old payloads been retired and unexpected processing events investigated?",
+      "asvs_section": "V1.5",
+      "cheat_sheet": "Deserialization",
+      "cwes": [
+        "CWE-502"
+      ]
+    },
+    "EGRESS": {
+      "category": "A02",
+      "guidance": "Set outbound proxy policy in trusted configuration. Verify the transport in both web and long-running worker environments.",
+      "review": "Have outbound connection records been checked for direct or unintended destinations?",
+      "asvs_section": "V13.2",
+      "cheat_sheet": "Server_Side_Request_Forgery_Prevention",
+      "cwes": []
+    },
+    "ESI": {
+      "category": "A01",
+      "guidance": "Restrict fragment directives to trusted templates and enforce access controls on each internal request.",
+      "review": "Have stored fragments been reviewed and affected cache entries cleared?",
+      "asvs_section": "V8.2",
+      "cheat_sheet": "Authorization",
+      "cwes": []
+    },
+    "FAIL": {
+      "category": "A10",
+      "guidance": "Validate events before fan-out. Isolate processing failures and monitor worker recovery across the cluster.",
+      "review": "Has the service owner checked for dropped messages and reconciled interrupted operations?",
+      "asvs_section": "V16.5",
+      "cheat_sheet": "Error_Handling",
+      "cwes": [
+        "CWE-755"
+      ]
+    },
+    "FORMULA": {
+      "category": "A05",
+      "guidance": "Force untrusted fields to remain literal text in the target spreadsheet application. Review each export format separately.",
+      "review": "Have previously distributed exports been assessed for replacement?",
+      "asvs_section": "V1.2",
+      "cheat_sheet": "Input_Validation",
+      "cwes": [
+        "CWE-1236"
+      ]
+    },
+    "HEADER": {
+      "category": "A05",
+      "guidance": "Use the library protocol encoder and reject ambiguous field boundaries before transmission or processing.",
+      "review": "Have application and transport logs been compared for unintended operations?",
+      "asvs_section": "V4.2",
+      "cheat_sheet": "HTTP_Headers",
+      "cwes": [
+        "CWE-113",
+        "CWE-444"
+      ]
+    },
+    "HTML": {
+      "category": "A05",
+      "guidance": "Encode values for their final output context. Restrict any permitted markup to reviewed elements and attributes.",
+      "review": "Have stored values and previously rendered copies been reviewed for unsafe content?",
+      "asvs_section": "V1.2",
+      "cheat_sheet": "Cross_Site_Scripting_Prevention",
+      "cwes": [
+        "CWE-79",
+        "CWE-80"
+      ]
+    },
+    "HTTP": {
+      "category": "A01",
+      "guidance": "Restrict outbound requests to approved schemes, hosts and resolved addresses. Recheck redirects and enforce network policy at the worker.",
+      "review": "Have outbound logs been reviewed for unexpected services and potential data disclosure?",
+      "asvs_section": "V1.3",
+      "cheat_sheet": "Server_Side_Request_Forgery_Prevention",
+      "cwes": [
+        "CWE-918"
+      ]
+    },
+    "LIMIT": {
+      "category": "A06",
+      "guidance": "Bound input and processing work before expansion. Set time and memory budgets for the affected request or job.",
+      "review": "Have latency, memory and retry metrics been reviewed for service disruption?",
+      "asvs_section": "V2.4",
+      "cheat_sheet": "Denial_of_Service",
+      "cwes": [
+        "CWE-400",
+        "CWE-407",
+        "CWE-770",
+        "CWE-776",
+        "CWE-1333"
+      ]
+    },
+    "MAIL": {
+      "category": "A05",
+      "guidance": "Use structured mail APIs for addresses and fields. Check the final envelope and message at a test transport.",
+      "review": "Has the mail owner reviewed delivery logs for unexpected recipients or messages?",
+      "asvs_section": "V1.3",
+      "cheat_sheet": "Email_Validation_and_Verification",
+      "cwes": []
+    },
+    "MFA": {
+      "category": "A07",
+      "guidance": "Require a verified factor before granting access or changing security settings. Consume one-time credentials atomically.",
+      "review": "Have recovery events, factor changes and resulting sessions been reviewed?",
+      "asvs_section": "V6.5",
+      "cheat_sheet": "Multifactor_Authentication",
+      "cwes": []
+    },
+    "MODEL": {
+      "category": "A01",
+      "guidance": "Define permitted fields for each operation. Check both nested input and the final object after mapping.",
+      "review": "Have persisted records and previous responses been checked for unintended fields?",
+      "asvs_section": "V15.3",
+      "cheat_sheet": "Mass_Assignment",
+      "cwes": [
+        "CWE-915"
+      ]
+    },
+    "OAUTH": {
+      "category": "A07",
+      "guidance": "Generate fresh state for each login, bind it to the initiating session and consume it only once.",
+      "review": "Have unexpected account links and callback sessions been investigated?",
+      "asvs_section": "V10.2",
+      "cheat_sheet": "OAuth2",
+      "cwes": []
+    },
+    "PATH": {
+      "category": "A01",
+      "guidance": "Resolve paths inside a dedicated root and verify ownership before file access. Limit worker permissions to the required files.",
+      "review": "Have unexpected file reads, changes or deletions been investigated?",
+      "asvs_section": "V5.3",
+      "cheat_sheet": "File_Upload",
+      "cwes": [
+        "CWE-22",
+        "CWE-23",
+        "CWE-36"
+      ]
+    },
+    "PRIVACY": {
+      "category": "A01",
+      "guidance": "Inspect the final output from each recipient's perspective. Remove private metadata before delivery.",
+      "review": "Have earlier recipients and any disclosure obligations been assessed?",
+      "asvs_section": "V14.2",
+      "cheat_sheet": "User_Privacy_Protection",
+      "cwes": [
+        "CWE-200"
+      ]
+    },
+    "PROCESS": {
+      "category": "A05",
+      "guidance": "Use a fixed executable, structured arguments and a dedicated result channel. Restrict the worker account's privileges.",
+      "review": "Has the operator reviewed process logs and unexpected child activity?",
+      "asvs_section": "V1.2",
+      "cheat_sheet": "OS_Command_Injection_Defense",
+      "cwes": [
+        "CWE-78",
+        "CWE-88"
+      ]
+    },
+    "PROXY": {
+      "category": "A02",
+      "guidance": "Document the trusted proxy chain. Strip client-supplied forwarding fields at the edge and set authoritative values there.",
+      "review": "Have decisions based on forwarded identity or origin been reviewed?",
+      "asvs_section": "V4.1",
+      "cheat_sheet": "HTTP_Headers",
+      "cwes": []
+    },
+    "REDIRECT": {
+      "category": "A01",
+      "guidance": "Prefer named routes or registered destinations. Compare the resolved browser origin before redirecting.",
+      "review": "Have redirect logs and any data sent to unexpected destinations been reviewed?",
+      "asvs_section": "V1.2",
+      "cheat_sheet": "Unvalidated_Redirects_and_Forwards",
+      "cwes": [
+        "CWE-601"
+      ]
+    },
+    "ROUTE": {
+      "category": "A01",
+      "guidance": "Align routing and authorisation across the edge, framework and compiled route cache. Deny ambiguous requests.",
+      "review": "Have logs for protected routes been checked for unexpected access?",
+      "asvs_section": "V4.1",
+      "cheat_sheet": "Authorization",
+      "cwes": []
+    },
+    "SESSION": {
+      "category": "A07",
+      "guidance": "Define the lifecycle of shared state and reset it after both successful and failed operations. Test concurrent clients.",
+      "review": "Has the owner checked for stale or unintended state carried between requests?",
+      "asvs_section": "V15.4",
+      "cheat_sheet": "Session_Management",
+      "cwes": [
+        "CWE-362"
+      ]
+    },
+    "SIGN": {
+      "category": "A08",
+      "guidance": "Use the maintained signer and verifier together. Verify the complete intended operation before trusting signed data.",
+      "review": "Have previously signed artefacts been assessed for replacement or revocation?",
+      "asvs_section": "V9.1",
+      "cheat_sheet": "Cryptographic_Storage",
+      "cwes": [
+        "CWE-347"
+      ]
+    },
+    "SQL": {
+      "category": "A05",
+      "guidance": "Bind query values separately and select identifiers and operators from trusted definitions. Test on the deployed database driver.",
+      "review": "Have query logs and affected rows been checked for unintended reads or writes?",
+      "asvs_section": "V1.2",
+      "cheat_sheet": "SQL_Injection_Prevention",
+      "cwes": [
+        "CWE-89"
+      ]
+    },
+    "STORAGE": {
+      "category": "A01",
+      "guidance": "Use private storage and enforce ownership on every read and write. Avoid exposing partial or temporary files.",
+      "review": "Have existing files, links and access logs been checked for unintended exposure?",
+      "asvs_section": "V5.3",
+      "cheat_sheet": "File_Upload",
+      "cwes": []
+    },
+    "TLS": {
+      "category": "A04",
+      "guidance": "Verify transport settings on the actual connection. Stop the operation when required encryption or peer checks fail.",
+      "review": "Have connection records and any credentials sent over an unverified channel been reviewed?",
+      "asvs_section": "V12.1",
+      "cheat_sheet": "Transport_Layer_Security",
+      "cwes": [
+        "CWE-295",
+        "CWE-319"
+      ]
+    },
+    "TOKEN": {
+      "category": "A07",
+      "guidance": "Scope secrets to the intended recipient and transport. Check the final headers and destination with a test receiver.",
+      "review": "Has the owner identified unintended recipients and replaced any exposed credentials?",
+      "asvs_section": "V14.2",
+      "cheat_sheet": "Secrets_Management",
+      "cwes": [
+        "CWE-522"
+      ]
+    },
+    "UPLOAD": {
+      "category": "A05",
+      "guidance": "Verify the actual uploaded content and its owner before use. Generate storage names and keep uploads outside executable paths.",
+      "review": "Have existing files been checked and unverified uploads quarantined?",
+      "asvs_section": "V5.2",
+      "cheat_sheet": "File_Upload",
+      "cwes": [
+        "CWE-434"
+      ]
+    },
+    "URL": {
+      "category": "A02",
+      "guidance": "Use an approved public origin when generating links. Verify the final URL in the consumer, including queued messages.",
+      "review": "Have previously issued links been checked and unsafe links invalidated where possible?",
+      "asvs_section": "V1.2",
+      "cheat_sheet": "Unvalidated_Redirects_and_Forwards",
+      "cwes": []
+    },
+    "VALIDATE": {
+      "category": "A06",
+      "guidance": "Define accepted types, sizes and structure before processing. Compare the validated data with what reaches the operation.",
+      "review": "Has the application owner reviewed records accepted under the earlier rules?",
+      "asvs_section": "V2.2",
+      "cheat_sheet": "Input_Validation",
+      "cwes": [
+        "CWE-20"
+      ]
+    },
+    "XML": {
+      "category": "A05",
+      "guidance": "Use a restricted XML reader with external entities and network retrieval disabled. Apply the same policy to nested documents.",
+      "review": "Have parser errors and unexpected file or network access been reviewed?",
+      "asvs_section": "V1.5",
+      "cheat_sheet": "XML_External_Entity_Prevention",
+      "cwes": [
+        "CWE-611"
+      ]
+    }
+  }
+}

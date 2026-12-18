@@ -74,13 +74,15 @@ Advisor accepts Warden full JSON 2.0.0 and 2.1.0 and flags warden.partial.v1. It
 Open the [package index](advisories.md) or search locally. The catalogue includes historical notices. Check the linked source for applicability and current vendor instructions before assigning a review.
 
 ```bash
-php artisan owasp:advisories --package=laravel/framework --category=A05
+php artisan owasp:advisories --reviewed --package=laravel/framework --category=A05
 php artisan owasp:advisories --search="signed" --details
 php artisan owasp:advisories GHSA-29cq-5w36-x7w3
 php artisan owasp:advisories PKSA-g5js-3ypd-k2kr
 php artisan owasp:advisories --tracked --pending --json
 ```
 
+* `--reviewed` requires GitHub-reviewed coverage for every package on the checklist. The default also includes publicly released notices from allowlisted maintainers. Details show each source, its packages and its dates. Review status describes your evidence separately.
+* `--json` includes the snapshot time in `synced_at`. Each guide lists upstream facts in `publications` and Advisor's suggested OWASP links in `verification`. The application stays offline. See [catalogue sources](knowledge.md) for trust and refresh rules.
 * `--package` matches a full Composer name. `--category` selects the OWASP review area. `--search` matches a phrase in references, package names, titles, guidance or questions. Filters combine.
 * An ID opens the full checklist. The last two ID examples both select `CVE-2025-54068`. Use the displayed step IDs for test mappings. `owasp:review` also accepts aliases such as `GHSA-29cq-5w36-x7w3.TEST` and stores the answer under the canonical ID. The advisory area lists steps by default. Choose one to start an interactive review.
 * `--tracked` includes recorded reviews for the selected profile and configured test mappings. `--linked` requires a supplied or configured Warden report. Advisor matches the Composer package and a CVE, GHSA or package-specific PKSA reference. A shared checklist retains every distinct matching fingerprint. Other findings remain in the external evidence section.

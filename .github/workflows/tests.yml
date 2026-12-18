@@ -26,6 +26,7 @@ jobs:
       - run: vendor/bin/testbench owasp:audit --format=json | php -r 'exit(isset(json_decode(stream_get_contents(STDIN),true)["schema"])?0:1);'
       - if: matrix.php == '8.5' && matrix.laravel == '13'
         run: |
+          python3 -m unittest discover -s tools/catalogue
           composer lint
           composer analyse
           composer benchmark

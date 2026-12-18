@@ -1,0 +1,115 @@
+{
+  "PKSA-4d28-pz9s-51zj": {
+    "reason": "Unmatched or conflicting upstream identifiers",
+    "package": "laravel/framework",
+    "identifiers": [
+      "GHSA-x7p5-p2c9-phvg"
+    ],
+    "linked": [
+      "GHSA-rj3w-99gc-8j58"
+    ]
+  },
+  "PKSA-4npr-btr6-zhny": {
+    "reason": "Unmatched or conflicting upstream identifiers",
+    "package": "laravel/framework",
+    "identifiers": [
+      "GHSA-6jvx-8ch9-j2jr",
+      "GHSA-x7p5-p2c9-phvg"
+    ],
+    "linked": [
+      "GHSA-x7p5-p2c9-phvg"
+    ]
+  },
+  "PKSA-633b-bdtt-33gv": {
+    "reason": "Unmatched or conflicting upstream identifiers",
+    "package": "laravel/socialite",
+    "identifiers": [
+      "GHSA-h97c-qp24-439v"
+    ],
+    "linked": [
+      "GHSA-7fjv-25q9-2w88"
+    ]
+  },
+  "PKSA-ckwp-rt7t-c46m": {
+    "reason": "Unmatched or conflicting upstream identifiers",
+    "package": "laravel/framework",
+    "identifiers": [
+      "GHSA-4mg9-vhxq-vm7j",
+      "GHSA-7852-w36x-6mf6"
+    ],
+    "linked": [
+      "GHSA-4mg9-vhxq-vm7j"
+    ]
+  },
+  "PKSA-cn77-7mny-v9zg": {
+    "reason": "Unmatched or conflicting upstream identifiers",
+    "package": "laravel/framework",
+    "identifiers": [
+      "GHSA-4mg9-vhxq-vm7j"
+    ],
+    "linked": [
+      "GHSA-7852-w36x-6mf6"
+    ]
+  },
+  "PKSA-gf52-cc16-7thv": {
+    "reason": "Unmatched or conflicting upstream identifiers",
+    "package": "laravel/framework",
+    "identifiers": [
+      "GHSA-wq8p-mqvg-2p5h"
+    ],
+    "linked": [
+      "GHSA-p62r-7637-3wwc"
+    ]
+  },
+  "PKSA-mhj3-vthf-h41n": {
+    "reason": "Unmatched or conflicting upstream identifiers",
+    "package": "laravel/framework",
+    "identifiers": [
+      "GHSA-jwvj-pwww-3mj5"
+    ],
+    "linked": [
+      "CVE-2018-15133",
+      "GHSA-6jvx-8ch9-j2jr"
+    ]
+  },
+  "PKSA-nrj3-r2wg-yt8b": {
+    "reason": "Unmatched or conflicting upstream identifiers",
+    "package": "laravel/framework",
+    "identifiers": [
+      "GHSA-vr95-p7q6-8m9q"
+    ],
+    "linked": [
+      "GHSA-qm5c-m76r-2hfr"
+    ]
+  },
+  "PKSA-rvky-x3cg-y3qd": {
+    "reason": "Unmatched or conflicting upstream identifiers",
+    "package": "laravel/framework",
+    "identifiers": [
+      "GHSA-44pg-c29v-hp6r"
+    ],
+    "linked": [
+      "GHSA-vr95-p7q6-8m9q"
+    ]
+  },
+  "PKSA-vhvj-tvg4-96jj": {
+    "reason": "Unmatched or conflicting upstream identifiers",
+    "package": "laravel/framework",
+    "identifiers": [
+      "GHSA-qm5c-m76r-2hfr"
+    ],
+    "linked": [
+      "GHSA-44pg-c29v-hp6r"
+    ]
+  },
+  "PKSA-w44j-vqkg-wtvj": {
+    "reason": "Unmatched or conflicting upstream identifiers",
+    "package": "laravel/socialite",
+    "identifiers": [
+      "GHSA-7fjv-25q9-2w88"
+    ],
+    "linked": [
+      "GHSA-h97c-qp24-439v"
+    ]
+  }
+}

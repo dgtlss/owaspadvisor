@@ -37,7 +37,10 @@ final class Assessment
         foreach ($pack['advisories'] as $key => $item) {
             // Identifier-only additions keep evidence for unchanged checklist content valid.
             $definition = $item;
-            unset($definition['packagist']);
+            unset($definition['packagist'], $definition['publications'], $definition['verification']);
+            if (str_starts_with($key, 'GHSA-')) {
+                $definition['aliases'] = array_values(array_filter($item['aliases'], fn ($alias) => ! str_starts_with($alias, 'CVE-')));
+            }
             $packages = Advisories::packages($item);
             if (count($packages) > 1) {
                 $definition['packages'] = $packages;
@@ -142,6 +145,7 @@ final class Assessment
             'test_run' => $data['test_run'],
             'maturity' => $maturity,
             'catalogue_total' => $total,
+            'catalogue_synced_at' => $pack['synced_at'] ?? null,
             'advisories' => $advisories,
             'warden' => $external,
         ];

@@ -23,9 +23,20 @@
 <details class="ledger">
     <summary>Advisory follow-up · {{ count($assessment['advisories']) }} guides</summary>
     <p>Inclusion alone does not establish exposure. Browse @isset($assessment['catalogue_total'])all {{ $assessment['catalogue_total'] }}@endisset guides with <code>php artisan owasp:advisories</code>.</p>
+    @isset($assessment['catalogue_synced_at'])
+        <p>Catalogue snapshot · {{ substr($assessment['catalogue_synced_at'], 0, 10) }} UTC</p>
+    @endisset
     @foreach($assessment['advisories'] as $key=>$guide)
         <h3><a href="{{ $guide['source'] }}">{{ $key }}</a> · {{ $guide['title'] }} · {{ $guide['status'] }}{{ $guide['linked']?' · Reported by Warden':'' }}</h3>
-        <p>{{ implode(', ', \Dgtlss\OWASPAdvisor\Assessment\Advisories::packages($guide)) }} · {{ $guide['guidance'] }}</p>
+        @foreach($guide['publications'] ?? [] as $notice)
+            <p><a href="{{ $notice['url'] }}">{{ \Dgtlss\OWASPAdvisor\Assessment\Provenance::label($notice) }}</a> · {{ implode(', ', $notice['packages']) }} · Published {{ substr($notice['published_at'], 0, 10) }} · Updated {{ substr($notice['updated_at'], 0, 10) }}</p>
+        @endforeach
+        @isset($guide['verification'])
+            <p>OWASP Advisor checklist · Related ASVS 5.0.0 section {{ $guide['verification']['section'] }} · <a href="{{ $guide['verification']['cheat_sheet'] }}">OWASP Cheat Sheet</a></p>
+        @else
+            <p>{{ $guide['package'] }} · Legacy guidance without verified provenance</p>
+        @endisset
+        <p>{{ $guide['guidance'] }}</p>
         @foreach($guide['steps'] as $id=>$row)
             @include('owaspadvisor::record')
         @endforeach

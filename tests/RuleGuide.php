@@ -4,6 +4,7 @@ namespace Dgtlss\OWASPAdvisor\Tests;
 
 use Dgtlss\OWASPAdvisor\Assessment\Advisories;
 use Dgtlss\OWASPAdvisor\Assessment\Knowledge;
+use Dgtlss\OWASPAdvisor\Assessment\Provenance;
 use Dgtlss\OWASPAdvisor\Data\Rule;
 
 final class RuleGuide extends TestCase
@@ -35,6 +36,7 @@ final class RuleGuide extends TestCase
     {
         $pack = app(Knowledge::class)->active();
         $packages = [];
+        $reviewed = count(array_filter($pack['advisories'], Provenance::reviewed(...)));
         foreach ($pack['advisories'] as $id => $item) {
             foreach (Advisories::packages($item) as $name) {
                 $packages[$name][$id] = $item;
@@ -44,11 +46,18 @@ final class RuleGuide extends TestCase
         $text = "# Advisory catalogue\n\n";
         $text .= "Bundled guidance {$pack['version']} covers ".count($pack['advisories']).' checklists across '.count($packages)." Composer packages. A shared advisory appears under each relevant package. The links open the original notices.\n\n";
         $text .= "Run `php artisan owasp:advisories <ID>` for the evidence checklist or `php artisan owasp:advisories --package=laravel/framework` to browse one package. See [reviewing advisories](assessments.md#remediation-and-warden) for filters and optional Warden linking. Catalogue entries alone do not indicate exposure.\n";
+        $text .= "\nSnapshot collected ".substr($pack['synced_at'], 0, 10)." UTC. GitHub reviewed all mapped packages for $reviewed checklists. Other entries include notices from recognised maintainers. The verification focus and [ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release) mappings are Advisor's own.\n";
         foreach ($packages as $package => $items) {
-            $text .= "\n## $package\n\n| Reference | Area | Verification focus |\n| --- | --- | --- |\n";
+            $text .= "\n## $package\n\n| Reference | Source | Area | ASVS section | Verification focus |\n| --- | --- | --- | --- | --- |\n";
             ksort($items);
             foreach ($items as $id => $item) {
-                $text .= "| [$id]({$item['source']}) | {$item['category']} | {$item['title']} |\n";
+                $sources = [];
+                foreach ($item['publications'] as $record) {
+                    if (in_array($package, $record['packages'], true)) {
+                        $sources[] = '['.Provenance::label($record).']('.$record['url'].')';
+                    }
+                }
+                $text .= "| $id | ".implode(' · ', $sources)." | {$item['category']} | {$item['verification']['section']} | {$item['title']} |\n";
             }
         }
         $this->assertNotFalse(file_put_contents(__DIR__.'/../docs/advisories.md', $text));

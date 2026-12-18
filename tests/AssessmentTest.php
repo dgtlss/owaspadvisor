@@ -128,7 +128,7 @@ final class AssessmentTest extends TestCase
     public function test_advisory_checklist_requires_all_steps(): void
     {
         $id = 'CVE-2025-54068';
-        $this->assertCount(392, $this->commandData('advisories --pending')['items']);
+        $this->assertCount(count(app(Knowledge::class)->active()['advisories']), $this->commandData('advisories --pending')['items']);
         foreach (['PATCH', 'REVIEW', 'TEST'] as $step) {
             $this->commandData("review $id.$step --owner=Alex --evidence=TKT-1 --status=verified");
         }
@@ -153,12 +153,14 @@ final class AssessmentTest extends TestCase
                 $references[] = strtoupper($reference);
             }
         }
-        $this->assertCount(392, array_unique($tests));
-        $this->assertCount(52, array_unique($packages));
-        $this->assertCount(1095, array_unique($references));
+        $this->assertCount(count($pack['advisories']), array_unique($tests));
+        $this->assertGreaterThan(40, count(array_unique($packages)));
+        $this->assertCount(count($references), array_unique($references));
         $this->assertArrayNotHasKey('CVE-2021-43617', $pack['advisories']);
-        $this->assertSame('GHSA-4mg9-vhxq-vm7j', Advisories::resolve($pack['advisories'], 'PKSA-ckwp-rt7t-c46m'));
-        $this->assertSame('GHSA-7852-w36x-6mf6', Advisories::resolve($pack['advisories'], 'PKSA-cn77-7mny-v9zg'));
+        $queue = json_decode(File::get(__DIR__.'/../tools/catalogue/review.json'), true);
+        foreach (array_keys($queue) as $ref) {
+            $this->assertNotContains(strtoupper($ref), $references);
+        }
     }
 
     public function test_offline_search_aliases_and_evidence_scope(): void
@@ -166,7 +168,7 @@ final class AssessmentTest extends TestCase
         Http::preventStrayRequests();
         $before = $this->commandData('audit --format=json');
         $this->assertSame([], $before['assessment']['advisories']);
-        $this->assertSame(392, $before['assessment']['catalogue_total']);
+        $this->assertSame(count(app(Knowledge::class)->active()['advisories']), $before['assessment']['catalogue_total']);
         $id = 'CVE-2026-48067';
         $this->assertSame([$id], array_keys($this->commandData('advisories --category=a01 --package=Filament/Tables --search=association')['items']));
         $this->assertSame([$id], array_keys($this->commandData('advisories ghsa-7q3w-xqjw-g3cr')['items']));
@@ -223,14 +225,70 @@ final class AssessmentTest extends TestCase
         $this->assertSame(0, Artisan::call('owasp:audit --format=html --warden='.$file));
         $html = Artisan::output();
         $this->assertStringContainsString('Record association scopes', $html);
+        $this->assertStringContainsString('OWASP Advisor checklist', $html);
+        $this->assertStringContainsString('OWASP Cheat Sheet', $html);
         $this->assertStringNotContainsString('Passport machine credentials', $html);
     }
 
-    public function test_packagist_metadata_preserves_previous_review_revisions(): void
+    public function test_snapshot_provenance_and_offline_reviewed_filter(): void
     {
-        $definitions = app(Assessment::class)->definitions(app(Knowledge::class)->active());
-        $this->assertSame('f296e8b17de2cb68a907037cea8e620a5b99bda2118b0493e84b34d267f5c867', $definitions['GHSA-584h-q53v-xhgf.PATCH']['revision']);
-        $this->assertSame('466c3ca4b8b2fe2b4d448442736048d603463ee4a509726bd3431be9f51fff64', $definitions['CVE-2025-54068.TEST']['revision']);
+        Http::preventStrayRequests();
+        $pack = app(Knowledge::class)->active();
+        $sections = array_column(array_map(fn ($line) => str_getcsv($line, ',', '"', ''), file(__DIR__.'/../resources/knowledge/asvs.csv')), 2);
+        foreach ($pack['advisories'] as $entry) {
+            $this->assertContains($entry['verification']['section'], $sections);
+            $this->assertSame('OWASP Advisor', $entry['verification']['author']);
+            $this->assertNotEmpty($entry['publications']);
+        }
+        $reviewed = $this->commandData('advisories --reviewed');
+        $this->assertSame($pack['synced_at'], $reviewed['synced_at']);
+        $this->assertArrayHasKey('CVE-2025-54068', $reviewed['items']);
+        foreach ($reviewed['items'] as $item) {
+            $verified = [];
+            foreach ($item['publications'] as $source) {
+                if ($source['provider'] === 'github-reviewed') {
+                    $this->assertNotEmpty($source['reviewed_at']);
+                    $verified = [...$verified, ...$source['packages']];
+                }
+            }
+            $this->assertSame([], array_diff(Advisories::packages($item), $verified));
+        }
+        $this->assertSame(0, Artisan::call('owasp:advisories CVE-2025-54068'));
+        $text = Artisan::output();
+        $this->assertStringContainsString('GitHub-reviewed', $text);
+        $this->assertStringContainsString('OWASP Advisor checklist', $text);
+        $this->assertStringContainsString('https://cheatsheetseries.owasp.org/', $text);
+    }
+
+    public function test_source_metadata_does_not_change_evidence_but_checklist_changes_do(): void
+    {
+        $pack = app(Knowledge::class)->active();
+        $id = 'CVE-2025-54068';
+        $revision = fn ($data) => app(Assessment::class)->definitions($data)[$id.'.PATCH']['revision'];
+        $original = $revision($pack);
+        $pack['advisories'][$id]['publications'][0]['updated_at'] = '2030-01-01T00:00:00Z';
+        unset($pack['advisories'][$id]['packagist']);
+        $this->assertSame($original, $revision($pack));
+        $pack['advisories'][$id]['steps']['TEST'] = 'Updated verification';
+        $this->assertNotSame($original, $revision($pack));
+    }
+
+    public function test_even_valid_signatures_cannot_introduce_unsupported_provenance(): void
+    {
+        $key = sodium_crypto_sign_keypair();
+        config(['owaspadvisor.assessment.public_key' => base64_encode(sodium_crypto_sign_publickey($key))]);
+        $pack = app(Knowledge::class)->active();
+        $path = base_path('unsupported.json');
+        foreach (['url' => 'https://example.org/not-a-source', 'provider' => 'unreviewed', 'packages' => ['unknown/package'], 'reviewed_at' => null, 'ghsa' => 'GHSA-aaaa-bbbb-cccc'] as $field => $bad) {
+            $copy = $pack;
+            $copy['advisories']['CVE-2025-54068']['publications'][0][$field] = $bad;
+            $data = json_encode($copy);
+            File::put($path, json_encode([
+                'payload' => base64_encode($data),
+                'signature' => base64_encode(sodium_crypto_sign_detached($data, sodium_crypto_sign_secretkey($key))),
+            ]));
+            $this->assertSame(2, Artisan::call('owasp:update --check --file='.$path), $field);
+        }
     }
 
     public function test_signed_guidance_dry_run_tamper_and_rollback(): void
@@ -239,7 +297,8 @@ final class AssessmentTest extends TestCase
         config(['owaspadvisor.assessment.public_key' => base64_encode(sodium_crypto_sign_publickey($key))]);
         $knowledge = app(Knowledge::class);
         $pack = $knowledge->active();
-        $pack['version'] = '1.1.1';
+        $originalVersion = $pack['version'];
+        $pack['version'] = '99.0.0';
         $pack['questions']['AUTH-1'][3] = 'Updated requirement';
         $this->commandData('review AUTH-1 --owner=Alex --evidence=TKT-1 --status=verified');
         $invalid = $pack;
@@ -260,12 +319,12 @@ final class AssessmentTest extends TestCase
         $this->assertSame(2, Artisan::call($cli));
         File::put($file, json_encode(['payload' => base64_encode($data), 'signature' => base64_encode($signature)]));
         $this->assertSame(0, Artisan::call($cli.' --check'));
-        $this->assertSame('1.1.0', $knowledge->active()['version']);
+        $this->assertSame($originalVersion, $knowledge->active()['version']);
         $this->assertSame(0, Artisan::call($cli));
-        $this->assertSame('1.1.1', $knowledge->active()['version']);
+        $this->assertSame($pack['version'], $knowledge->active()['version']);
         $this->assertSame('changed', $this->commandData('review AUTH-1 --list')['AUTH-1']['status']);
         $this->assertSame(0, Artisan::call('owasp:update --rollback'));
-        $this->assertSame('1.1.0', $knowledge->active()['version']);
+        $this->assertSame($originalVersion, $knowledge->active()['version']);
         $this->assertSame(2, Artisan::call($cli));
     }
 
