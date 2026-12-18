@@ -4,10 +4,13 @@ namespace Dgtlss\OWASPAdvisor\Reporting;
 
 use Dgtlss\OWASPAdvisor\Data\Rule;
 use Dgtlss\OWASPAdvisor\Data\Status;
+use Illuminate\Contracts\View\Factory;
 
 final class Renderer
 {
     public const FORMATS = ['console', 'json', 'sarif', 'junit', 'html'];
+
+    public function __construct(private readonly Factory $views) {}
 
     public function render(array $report, string $format): string
     {
@@ -15,7 +18,7 @@ final class Renderer
             'json' => $this->json($report),
             'sarif' => $this->sarif($report),
             'junit' => $this->junit($report),
-            'html' => view('owaspadvisor::report', compact('report'))->render(),
+            'html' => $this->views->make('owaspadvisor::report', compact('report'))->render(),
             'console' => $this->console($report),
             default => throw new \InvalidArgumentException('Unsupported format.')
         };
