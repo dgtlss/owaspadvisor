@@ -13,13 +13,21 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class SecurityAuditCommand extends Command
 {
-    protected $signature = 'owasp:audit {--format= : console, json, html, sarif or junit} {--save : Store a private snapshot} {--only= : Comma-separated categories or IDs} {--new-only : Show and gate only new findings and check errors} {--min-score= : Minimum overall score from 0 to 100} {--fail-on= : low, medium, high or critical} {--ci : Default to high severity and disable decorative output} {--notify : Send a summary of new high-risk findings} {--github : Write workflow annotations to stderr}';
+    protected $signature = 'owasp:audit {--warden= : Optional Warden JSON artifact} {--profile= : Assessment profile} {--level= : ASVS level} {--format= : console, json, html, sarif or junit} {--save : Store a private snapshot} {--only= : Comma-separated categories or IDs} {--new-only : Show and gate only new Advisor findings and check errors} {--min-score= : Minimum overall score from 0 to 100} {--fail-on= : low, medium, high or critical} {--ci : Default to high severity and disable decorative output} {--notify : Send a summary of new high-risk findings} {--github : Write workflow annotations to stderr}';
 
     protected $description = 'Review the running application against OWASP Advisor policies';
 
     public function handle(OWASPAdvisor $advisor, History $history, Renderer $renderer, Alerts $alerts): int
     {
+        $profile = config('owaspadvisor.profile');
         try {
+            if ($this->option('profile') !== null) {
+                config(['owaspadvisor.profile' => $this->option('profile')]);
+            }
+            $level = $this->option('level');
+            if ($level !== null && ! in_array($level, ['1', '2', '3'], true)) {
+                throw new \InvalidArgumentException;
+            }
             $config = config('owaspadvisor.reporting');
             $format = $this->option('format') ?? $config['output_format'];
             $threshold = $this->option('fail-on') ?? $config['fail_on'] ?? ($this->option('ci') ? 'high' : null);
@@ -28,7 +36,7 @@ class SecurityAuditCommand extends Command
                 throw new \InvalidArgumentException;
             }
             $only = $this->option('only');
-            $report = $advisor->runSecurityAudit($only === null ? [] : array_map('trim', explode(',', $only)), $this->option('new-only'));
+            $report = $advisor->runSecurityAudit($only === null ? [] : array_map('trim', explode(',', $only)), $this->option('new-only'), $level === null ? null : (int) $level, $this->option('warden'));
             $previous = $history->reports($report['scope'])->current();
             if ($previous) {
                 $report['comparison'] = $history->compare($report, $previous);
@@ -72,6 +80,8 @@ class SecurityAuditCommand extends Command
             $this->output->getErrorStyle()->writeln('Audit failed ('.class_basename($e).'). Check options, baseline, storage and delivery settings with owasp:doctor.');
 
             return 2;
+        } finally {
+            config(['owaspadvisor.profile' => $profile]);
         }
     }
 }

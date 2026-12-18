@@ -33,6 +33,9 @@ abstract class TestCase extends \Orchestra\Testbench\TestCase
             'owaspadvisor.reporting.report_path' => $this->root.'/reports',
             'app.key' => str_repeat('x', 32),
             'app.debug' => true,
+            'hashing.driver' => 'bcrypt',
+            'hashing.bcrypt.rounds' => 4,
+            'owaspadvisor.assessment.directory' => $this->root.'/evidence',
         ]);
         File::put(base_path('composer.json'), '{"require":{}}');
         $this->advisor = app(OWASPAdvisor::class);

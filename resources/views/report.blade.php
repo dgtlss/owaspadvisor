@@ -130,6 +130,12 @@ footer p{max-width:72ch}
  .state:before{print-color-adjust:exact}
  footer{margin-top:24px;padding:12px 0}
 }
+.ledger{border-bottom:1px solid var(--line);padding:12px 0}
+.ledger summary{display:flex;align-items:center;gap:9px;font-weight:550;color:var(--blue)}
+.ledger h3{font-size:15px;margin:18px 0 5px}
+.ledger p{margin:6px 0;max-width:90ch}
+.ledger article{border-top:1px solid var(--muted);padding:10px 0;break-inside:avoid}
+.ledger article small{display:block}
 </style>
 </head>
 <body>
@@ -175,7 +181,11 @@ footer p{max-width:72ch}
         <p class="notes">Since the previous assessment &nbsp; {{ isset($report['comparison']['delta']) ? sprintf('%+d points',$report['comparison']['delta']) : 'No comparable score' }} &nbsp; / &nbsp; {{ count($report['comparison']['introduced']) }} introduced &nbsp; / &nbsp; {{ count($report['comparison']['resolved']) }} no longer observed</p>
     @endif
     @foreach($report['expired'] as $exception)<p class="notes warning">Expired exception for {{ $exception['rule'] }}</p>@endforeach
-    <h2 class="results">Assessment results</h2>
+    @isset($report['assessment'])
+        @include('owaspadvisor::evidence',['assessment'=>$report['assessment']])
+    @endisset
+    @isset($report['signoff'])<p class="notes">Reviewed by {{ $report['signoff']['reviewer'] }} on {{ $report['signoff']['time'] }}</p>@endisset
+    <h2 class="results">Advisor policy checks</h2>
     <div class="tools">
         <label><svg viewBox="0 0 20 20"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg><input type="search" id="query" placeholder="Search rules, paths or categories" aria-label="Search results"></label>
         <select id="status" aria-label="Status"><option value="">All statuses</option>@foreach($report['counts'] as $s=>$total)<option value="{{ $s }}">{{ ucfirst($s) }} ({{ $total }})</option>@endforeach</select>

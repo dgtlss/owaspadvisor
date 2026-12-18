@@ -1,0 +1,68 @@
+{
+    "version": "1.0.0",
+    "questions": {
+        "AUTH-1": ["application", "Authentication", "A07", "Do tests confirm that account recovery expires and single-use links cannot be reused?"],
+        "AUTH-2": ["application", "Authentication", "A07", "Is two-factor recovery independently verified for privileged users?"],
+        "ACCESS-1": ["application", "Authorization", "A01", "Do the role and ownership tests cover approved and denied actions?"],
+        "ACCESS-2": ["application", "Authorization", "A01", "Has the owner reviewed administrator grants and revoked obsolete access?"],
+        "SESSION-1": ["application", "Sessions", "A07", "Do logout and account suspension invalidate active sessions as required?"],
+        "DESIGN-1": ["application", "Design", "A06", "Have trust boundaries, critical business rules and their owners been documented?"],
+        "CONFIG-1": ["application", "Deployment", "A02", "Are infrastructure controls and response headers verified against a production-like environment?"],
+        "SUPPLY-1": ["application", "Supply chain", "A03", "Does a named owner review advisory notifications and confirm deployment of patches?"],
+        "INPUT-1": ["application", "Input handling", "A05", "Do regression tests cover validation and contextual output encoding for untrusted content?"],
+        "RELEASE-1": ["application", "Release integrity", "A08", "Can the release owner trace deployed artifacts to reviewed source and build evidence?"],
+        "EVENT-1": ["application", "Incident response", "A09", "Has the on-call team verified security alert delivery and escalation?"],
+        "RECOVERY-1": ["application", "Recovery", "A10", "Has a dependency outage exercise verified safe failure and recovery of business operations?"],
+        "KEYS-1": ["application", "Cryptography", "A04", "Is there evidence of a tested key rotation and recovery process?"],
+        "DATA-1": ["privacy", "Privacy", "A06", "Is there a current inventory of personal data, purposes and storage locations?"],
+        "DATA-2": ["privacy", "Privacy", "A06", "Does the retention schedule cover records, archives and backups?"],
+        "DATA-3": ["privacy", "Privacy", "A01", "Do account deletion tests verify removal or documented retention across dependent services?"],
+        "DATA-4": ["privacy", "Privacy", "A01", "Are exports limited to the approved subject and delivered through an expiring channel?"],
+        "DATA-5": ["privacy", "Privacy", "A06", "Can consent decisions and withdrawals be traced where required?"],
+        "DATA-6": ["privacy", "Privacy", "A04", "Are backups encrypted and periodically restored in a controlled exercise?"],
+        "DATA-7": ["privacy", "Privacy", "A09", "Have redaction tests verified that logs exclude tokens and personal data?"],
+        "DATA-8": ["privacy", "Privacy", "A03", "Are processor access, transfers and deletion obligations periodically reviewed?"],
+        "TENANT-1": ["tenancy", "Tenant isolation", "A01", "Do two-tenant tests verify isolation of reads, writes and relationship queries?"],
+        "TENANT-2": ["tenancy", "Tenant isolation", "A01", "Are files and signed download permissions scoped to the current tenant?"],
+        "TENANT-3": ["tenancy", "Tenant isolation", "A01", "Do tests confirm cache separation when tenants have matching local record IDs?"],
+        "TENANT-4": ["tenancy", "Tenant isolation", "A10", "Do queue retries and worker reuse restore and clear the correct tenant context?"],
+        "TENANT-5": ["tenancy", "Tenant isolation", "A09", "Is impersonation time-limited, authorised and auditable?"],
+        "TENANT-6": ["tenancy", "Tenant isolation", "A01", "Does removing membership revoke access without affecting other organisations?"],
+        "TENANT-7": ["tenancy", "Tenant isolation", "A06", "Is tenant offboarding verified against the retention schedule?"],
+        "TENANT-8": ["tenancy", "Tenant isolation", "A01", "Are reporting and export boundaries tested for multiple tenants?"],
+        "API-1": ["api", "API", "A01", "Do tests confirm resource ownership and token scope together?"],
+        "API-2": ["api", "API", "A07", "Do clients handle token revocation and renewal correctly?"],
+        "ADMIN-1": ["administration", "Administration", "A01", "Are panel and bulk action permissions tested for each administrator role?"],
+        "SHOP-1": ["commerce", "Commerce", "A06", "Do order tests enforce server-calculated prices and refund limits?"],
+        "SHOP-2": ["commerce", "Commerce", "A08", "Are payment events authenticated and processed only once?"]
+    },
+    "advisories": {
+        "GHSA-584h-q53v-xhgf": {
+            "package": "laravel/framework",
+            "aliases": [],
+            "category": "A02",
+            "title": "Trusted proxy handling and generated recovery links",
+            "source": "https://github.com/laravel/framework/security/advisories/GHSA-584h-q53v-xhgf",
+            "guidance": "Check the vendor patch for your branch. The original fixes shipped in 12.76.0 and 13.46.0. Review generated URLs behind the deployed proxy.",
+            "steps": {
+                "PATCH": "Has the release owner confirmed deployment of the vendor fix on every instance?",
+                "PROXY": "Has the infrastructure owner reviewed trusted proxy and forwarded prefix handling?",
+                "LINKS": "Do password reset mail tests verify the approved origin and URL format?",
+                "REVIEW": "Has the incident owner assessed earlier exposure and recorded any follow-up?"
+            }
+        },
+        "CVE-2025-54068": {
+            "package": "livewire/livewire",
+            "aliases": ["GHSA-29cq-5w36-x7w3"],
+            "category": "A08",
+            "title": "Livewire component property updates",
+            "source": "https://github.com/advisories/GHSA-29cq-5w36-x7w3",
+            "guidance": "Review the Livewire v3 advisory. Version 3.6.4 introduced the fix. Confirm a maintained release is deployed and validate the application lifecycle.",
+            "steps": {
+                "PATCH": "Has the patched release reached every running instance?",
+                "TEST": "Do component tests verify intended property updates and authorisation boundaries?",
+                "REVIEW": "Has the incident owner reviewed historical exposure and any necessary response?"
+            }
+        }
+    }
+}

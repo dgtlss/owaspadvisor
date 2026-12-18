@@ -46,7 +46,7 @@ final readonly class Rule
             'title' => $this->title,
             'risk' => $this->risk,
             'fix' => $this->fix,
-            'automatic' => $this->id === 'OA-0021',
+            'automatic' => false,
             'references' => ['https://owasp.org/Top10/2025/', 'https://laravel.com/docs/'.(int) app()->version().'.x/'.$this->docs],
         ];
     }

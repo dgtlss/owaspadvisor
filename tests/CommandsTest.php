@@ -19,17 +19,17 @@ final class CommandsTest extends TestCase
         $this->artisan('owasp:install --profile=api')->assertSuccessful();
         $this->assertSame('api', (require config_path('owaspadvisor.php'))['profile']);
         $this->artisan('owasp:install --profile=web')->assertExitCode(1);
-        $this->artisan('owasp:explain OA-0021')->expectsOutputToContain('APP_DEBUG')->assertSuccessful();
+        $this->artisan('owasp:explain OA-0043')->expectsOutputToContain('bcrypt')->assertSuccessful();
     }
 
     public function test_formats_and_gates(): void
     {
-        $this->assertSame(1, Artisan::call('owasp:audit --ci --only=OA-0021 --format=json'));
+        $this->assertSame(1, Artisan::call('owasp:audit --ci --only=OA-0043 --format=json'));
         $report = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
         $this->assertSame(0, $report['score']);
-        $this->assertSame(1, Artisan::call('owasp:audit --min-score=90 --only=OA-0021 --format=sarif'));
-        $this->assertSame('OA-0021', json_decode(Artisan::output(), true)['runs'][0]['results'][0]['ruleId']);
-        $this->assertSame(0, Artisan::call('owasp:audit --only=OA-0021 --format=junit'));
+        $this->assertSame(1, Artisan::call('owasp:audit --min-score=90 --only=OA-0043 --format=sarif'));
+        $this->assertSame('OA-0043', json_decode(Artisan::output(), true)['runs'][0]['results'][0]['ruleId']);
+        $this->assertSame(0, Artisan::call('owasp:audit --only=OA-0043 --format=junit'));
         $this->assertSame('1', (string) simplexml_load_string(Artisan::output())['failures']);
         foreach (['--format=no', '--only=bad', '--min-score=101', '--fail-on=bad', '--new-only'] as $flag) {
             $this->assertSame(2, Artisan::call('owasp:audit '.$flag));
@@ -39,10 +39,10 @@ final class CommandsTest extends TestCase
     public function test_save_compare_and_html_escaping(): void
     {
         config(['app.name' => '<script>bad()</script>']);
-        $this->assertSame(0, Artisan::call('owasp:audit --save --only=OA-0021 --format=html'));
+        $this->assertSame(0, Artisan::call('owasp:audit --save --only=OA-0043 --format=html'));
         $this->assertStringContainsString('&lt;script&gt;', Artisan::output());
-        config(['app.debug' => false]);
-        $this->assertSame(0, Artisan::call('owasp:audit --save --only=OA-0021 --format=json'));
+        config(['hashing.bcrypt.rounds' => 12]);
+        $this->assertSame(0, Artisan::call('owasp:audit --save --only=OA-0043 --format=json'));
         $this->assertSame(100, json_decode(Artisan::output(), true)['comparison']['delta']);
         $this->assertSame(0, Artisan::call('owasp:compare'));
         $this->assertCount(1, json_decode(Artisan::output(), true)['resolved']);
@@ -53,20 +53,19 @@ final class CommandsTest extends TestCase
 
     public function test_baseline_and_expiring_suppressions(): void
     {
-        config(['owaspadvisor.rules.OA-0034' => false]);
         $this->artisan('owasp:baseline')->assertSuccessful();
         $this->artisan('owasp:baseline')->assertExitCode(1);
-        $this->assertSame(0, Artisan::call('owasp:audit --new-only --ci --only=OA-0021 --format=json'));
+        $this->assertSame(0, Artisan::call('owasp:audit --new-only --ci --only=OA-0043 --format=json'));
         $this->assertEmpty(json_decode(Artisan::output(), true)['findings']);
-        config(['app.debug' => false]);
-        $this->assertCount(1, $this->advisor->runSecurityAudit(['OA-0021'])['resolved']);
+        config(['hashing.bcrypt.rounds' => 12]);
+        $this->assertCount(1, $this->advisor->runSecurityAudit(['OA-0043'])['resolved']);
         config([
-            'app.debug' => true,
-            'owaspadvisor.ignore' => [['rule' => 'OA-0021', 'path' => 'config/app.php', 'reason' => 'temporary', 'expires' => '2099-12-31']],
+            'hashing.bcrypt.rounds' => 4,
+            'owaspadvisor.ignore' => [['rule' => 'OA-0043', 'path' => 'config/hashing.php', 'reason' => 'temporary', 'expires' => '2099-12-31']],
         ]);
-        $this->assertSame(0, Artisan::call('owasp:audit --ci --only=OA-0021'));
+        $this->assertSame(0, Artisan::call('owasp:audit --ci --only=OA-0043'));
         config(['owaspadvisor.ignore.0.expires' => '2001-01-01']);
-        $this->assertSame(1, Artisan::call('owasp:audit --ci --only=OA-0021'));
+        $this->assertSame(1, Artisan::call('owasp:audit --ci --only=OA-0043'));
         $this->assertStringContainsString('Expired exception', Artisan::output());
     }
 
@@ -83,7 +82,7 @@ final class CommandsTest extends TestCase
             config(["owaspadvisor.reporting.$channel" => "https://example.org/$channel"]);
         }
         for ($i = 0; $i < 2; $i++) {
-            $this->assertSame(0, Artisan::call('owasp:audit --notify --only=OA-0021'));
+            $this->assertSame(0, Artisan::call('owasp:audit --notify --only=OA-0043'));
         }
         Http::assertSentCount(3);
         Notification::assertSentOnDemand(AuditAlert::class);

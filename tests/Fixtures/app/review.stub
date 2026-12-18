@@ -1,9 +1,0 @@
-<?php
-$query->whereRaw('name = ?', [$name]);
-$query->whereRaw($expression);
-Http::get($destination);
-Log::info('event', ['token'=>$redacted]);
-try { work(); } catch (Throwable $error) {}
-try { work(); } catch (Throwable $error) { return true; }
-$stream=fopen($path,'r');
-$user->password=$hashed;

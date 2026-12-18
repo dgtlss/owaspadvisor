@@ -1,8 +1,10 @@
 # OWASP Advisor for Laravel
 
-Review an application's effective configuration, registered routes, dependency metadata and selected PHP and Blade patterns from Artisan. The 52 built-in rules map to the [OWASP Top 10 for 2025](https://owasp.org/Top10/2025/). Reports describe the evidence available in the environment where the command ran. They cannot certify compliance or determine whether an application is secure.
+Track security requirements, review evidence and turn vendor advisories into application-level follow-up. Advisor runs offline with Laravel. The built-in assessment covers the [OWASP Top 10 for 2025](https://owasp.org/Top10/2025/) and all 345 [ASVS 5.0.0 requirements](https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release).
 
-**v2 requires Laravel 12 or 13, PHP 8.2+ compatible with your framework, and SimpleXML.** See the [upgrade guide](docs/upgrade.md) before replacing v1.
+[Warden](https://github.com/dgtlss/warden) is optional. It owns dependency and source scanning, deployment configuration checks and release decisions. Advisor can read its JSON artifacts without installing or running Warden. No Warden findings enter the Advisor score or exit code.
+
+**v2 requires Laravel 12 or 13, PHP 8.2+ compatible with your framework, SimpleXML and Sodium.** See the [upgrade guide](docs/upgrade.md) before replacing v1.
 
 ## First audit
 
@@ -13,12 +15,28 @@ composer require --dev dgtlss/owaspadvisor:^2.0
 php artisan owasp:install
 php artisan owasp:doctor
 php artisan owasp:audit
-php artisan owasp:explain OA-0021
+php artisan owasp:explain OA-0043
 ```
 
-Laravel discovers the provider automatically. Publishing the configuration is optional. The installer prompts for a route profile and refuses to overwrite an existing file. Pass `--profile=api` to select a profile directly. Use `owasp:info` to explore categories and `owasp:explain` to list registered rules.
+Laravel discovers the provider automatically. Publishing the configuration is optional. The installer prompts for an assessment profile and refuses to overwrite an existing file. Pass `--profile=api` to select a profile directly. Use `owasp:info` to explore categories and `owasp:explain` to list registered rules.
 
 ![Example assessment of a fresh Laravel application](docs/report.png)
+
+## Review an application
+
+```bash
+php artisan owasp:review --list
+php artisan owasp:review --profile=saas --area=tenancy
+php artisan owasp:review --area=privacy
+php artisan owasp:asvs --level=2 --details
+php artisan owasp:advisories --pending
+php artisan owasp:coverage
+php artisan owasp:maturity
+```
+
+Start with a profile, assign owners, attach evidence references and map existing PHPUnit or Pest results. Run `owasp:audit --profile=saas --level=2 --save` to capture the result. The local score, profile maturity and ASVS verification counts measure different things. None establishes security or certification.
+
+Read the [assessment guide](docs/assessments.md) for test mapping, coverage, advisory response, Warden imports and scoring. The [knowledge guide](docs/knowledge.md) covers offline use, signing and rollback.
 
 ## Reports
 
@@ -27,14 +45,18 @@ php artisan owasp:audit --format=json > audit.json
 php artisan owasp:audit --format=html --save
 php artisan owasp:history
 php artisan owasp:compare
-php artisan owasp:report --format=html --save
+php artisan owasp:report --audience=client --save
+php artisan owasp:report --audience=executive --save
+php artisan owasp:report --audience=developer --save
 ```
+
+Use `owasp:report --snapshot=NAME` to select a saved audit by filename. Record a reviewer acknowledgement using `--sign-off="Review team"` on the selected snapshot. Acknowledgements are local records bound to the report digest. They have no identity verification or legal signature semantics. Client and executive summaries support HTML and JSON. The developer view includes private evidence.
 
 Choose console, JSON, self-contained HTML, SARIF 2.1.0 or JUnit XML. The HTML report includes evidence, filters, dark mode and print styles. Use **Print or save PDF** to print the visible selection with details expanded. Set `reporting.brand` to your organisation's name. For a custom template publish `owaspadvisor-views` with `php artisan vendor:publish --tag=owaspadvisor-views`.
 
 Saving records the full JSON snapshot under `storage/security-reports` plus the selected HTML, XML or SARIF output. Reports can contain application identifiers, paths, route names and exception justifications. Restrict access, set a retention policy and keep them outside the public directory. History compares the same environment, profile and selection of rule IDs. Review policy changes when interpreting score differences.
 
-## What results mean
+## What local policy results mean
 
 | Outcome | Interpretation |
 | --- | --- |
@@ -51,17 +73,18 @@ Weights for low, medium, high and critical rules are 1, 3, 6 and 10. Each evalua
 
 Start from [the package configuration](config/owaspadvisor.php). Each category has an `enabled` switch. Use `rules` for individual exceptions such as `'OA-0061' => false`. See the [rule catalogue](docs/rules.md) for IDs, risks, guidance and additional switches.
 
-* Profiles select protected routes. Web and Filament include admin paths, API covers `api/private/*`, SaaS adds billing and dashboard routes, commerce includes orders and accounts, and custom starts empty. Set `protected_routes` and `public_routes` to URI patterns without a leading slash. Strict mode checks authentication on every non-exempt route. Register custom resolved middleware class names in `auth_middleware`. Controller policies and upstream controls may require manual review.
-* The shared index reads PHP and Blade files under `checks.injection.scan_directories`, relative to the application root. PHP rules inspect syntax trees. Blade rules use text patterns. These checks have limited context, including for macros, aliases, shared clients and framework defaults. They do not trace data flow or execute source files. Review the reported locations.
-* Debug, URL, cookie and optional integration policies use the production environment. Check the actual deployed configuration in a controlled job. Changing APP_ENV in a test build does not reproduce infrastructure controls. Supply an associative response header snapshot via `observed_headers`. Empty snapshots yield unknown. The tool sends no HTTP probes.
-* To enable dependency advisories, set `checks.supply_chain.check_composer_audit` to true. This runs [Composer audit](https://getcomposer.org/doc/03-cli.md#audit) on the lock file and may contact configured repositories. To reuse a fresh JSON artifact, also set `composer_audit_file` to its absolute path. The project is responsible for matching artifacts to its lock file. Local lock validation requires Composer on PATH. Review `support_until` against the [Laravel support policy](https://laravel.com/docs/13.x/releases#support-policy) when upgrading.
-* Optional ecosystem checks run only for installed packages in production. They review selected defaults, gate registration or integration markers. Confirm actual authorisation, token policies, overrides and delivery in application tests.
+* Profiles select review areas. Web includes application and privacy. SaaS adds tenant isolation, Filament adds administration, API adds token workflows and commerce adds order and payment scenarios. Custom starts with the application area.
+* Advisor has eleven local policies for independent evidence, including supplied response headers, password defaults, session lifetime, log retention and design documentation. Empty header snapshots yield unknown. Advisor sends no HTTP probes.
+* Use `owasp:audit --warden=storage/warden.json --save` to include Warden evidence. Use the Warden CLI separately for dependency and deployment decisions.
+* Use `owasp:review --area=advisory --list` to see follow-up IDs. The advisory library is curated and has no dependency detection.
 
-## CI and baselines
+## Local policy thresholds and baselines
+
+These commands cover the local policy rules and custom checks only. ASVS and review evidence are included in full JSON and HTML snapshots. JUnit and SARIF output describe local rules only.
 
 ```bash
 php artisan owasp:audit --ci --fail-on=high --min-score=85
-php artisan owasp:audit --only=A01,A02,OA-0041 --format=sarif
+php artisan owasp:audit --only=A02,A04,OA-0072 --format=sarif
 php artisan owasp:baseline
 php artisan owasp:audit --ci --new-only
 ```
@@ -75,8 +98,8 @@ For temporary exceptions add an entry to `ignore` in the configuration.
 ```php
 'ignore' => [
     [
-        'rule' => 'OA-0051',
-        'path' => 'app/Services/LegacyService.php',
+        'rule' => 'OA-0043',
+        'path' => 'config/hashing.php',
         'reason' => 'Reviewed by the payments team during migration',
         'expires' => '2027-03-01',
     ],
@@ -95,7 +118,7 @@ Schedule::command('owasp:audit --notify')
     ->withoutOverlapping();
 ```
 
-Run the scheduler where the package is installed. For deployments using `composer install --no-dev`, use a separate review job with the package available, or explicitly add the package as a runtime dependency. Use persistent private storage to compare runs. Notifications are opt-in, through `--notify` or `reporting.notify_on_high_risk`. They save a snapshot and send a summary for unsuppressed high or critical issues absent from both the baseline and the preceding matching report.
+Run the scheduler where the package is installed. For deployments using `composer install --no-dev`, use a separate review job with the package available, or explicitly add the package as a runtime dependency. This schedule sends local policy summaries only. Use persistent private storage to compare runs. Notifications are opt-in, through `--notify` or `reporting.notify_on_high_risk`. They save a snapshot and send a summary for unsuppressed high or critical issues absent from both the baseline and the preceding matching report.
 
 Choose `reporting.notification_channels` from mail, slack, discord and teams. Configure `OWASP_MAIL`, `OWASP_SLACK_WEBHOOK`, `OWASP_DISCORD_WEBHOOK` or `OWASP_TEAMS_WEBHOOK`. Webhooks must accept HTTPS JSON with a text field for Slack and Teams, or content for Discord. Configure Teams Workflows to accept that payload. Set `reporting.notification` to a Laravel notification class accepting a summary string for custom mail. Subscribe to `Dgtlss\OWASPAdvisor\Reporting\AuditCompleted` for other integrations. The event carries the complete report. Treat it as private.
 

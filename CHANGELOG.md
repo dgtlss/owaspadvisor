@@ -2,7 +2,9 @@
 
 ## Unreleased — 2.0.0
 
-* Introduced independently selectable policy rules, typed findings, configuration profiles and shared PHP source indexing.
+* Introduced independently selectable policy rules, typed findings, configuration profiles and application review profiles.
+* Removed overlapping dependency, source and deployment scans from the v2 preview. Import optional Warden artifacts for external evidence.
+* Added complete ASVS 5.0.0 data, JUnit mapping, time-limited manual reviews, privacy and tenancy checklists, maturity, audience reports, sign-off and signed catalogue updates.
 * Added weighted scoring, coverage, expiring suppressions, baselines, comparisons and notifications.
 * Added SARIF, JUnit, a printable interactive HTML report and automation exit codes.
 * Added a composite GitHub Action, CI examples and framework matrix testing.

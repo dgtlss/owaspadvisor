@@ -9,28 +9,14 @@ use Dgtlss\OWASPAdvisor\Data\Severity as S;
 use Dgtlss\OWASPAdvisor\Data\Status;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Contracts\Http\Kernel;
-use Illuminate\Encryption\Encrypter;
 use Illuminate\Http\Middleware\TrustHosts;
 use Illuminate\Support\Facades\File;
+use Illuminate\Validation\Rules\Password;
 
 final class Configuration implements SecurityCheckService
 {
     public function rules(): iterable
     {
-        $prod = fn () => app()->environment('production');
-        $skip = fn () => new Finding(Status::Skipped, 'Production only.');
-        yield new Rule(
-            'OA-0021',
-            'A02',
-            S::Critical,
-            'Production debug mode',
-            'Debug responses can reveal private application data.',
-            'Set APP_DEBUG=false and rebuild cached configuration.',
-            fn () => $prod() ? config('app.debug') === false : $skip(),
-            'config/app.php',
-            'configuration',
-            'check_debug_mode'
-        );
         yield new Rule(
             'OA-0022',
             'A02',
@@ -79,21 +65,6 @@ final class Configuration implements SecurityCheckService
             }
         );
         yield new Rule(
-            'OA-0024',
-            'A02',
-            S::Medium,
-            'Default disk visibility',
-            'Default writes may be public.',
-            'Use a private default disk for confidential files.',
-            function () {
-                $visibility = config('filesystems.disks.'.config('filesystems.default').'.visibility');
-
-                return $visibility === null ? null : ($visibility === 'private' ? true : Finding::review('Confirm public writes are intentional.'));
-            },
-            'config/filesystems.php',
-            'filesystem'
-        );
-        yield new Rule(
             'OA-0025',
             'A02',
             S::Medium,
@@ -124,36 +95,6 @@ final class Configuration implements SecurityCheckService
             'requests'
         );
         yield new Rule(
-            'OA-0041',
-            'A04',
-            S::Critical,
-            'Application key and cipher',
-            'Invalid key material breaks encryption.',
-            'Provision a valid key matching the allowed cipher. Plan rotation before changing existing keys.',
-            function () {
-                $key = (string) config('app.key');
-                if (str_starts_with($key, 'base64:')) {
-                    $key = base64_decode(substr($key, 7), true);
-                }
-                $cipher = strtolower((string) config('app.cipher'));
-
-                return $key !== false && strlen($key) * 8 >= config('owaspadvisor.checks.cryptography.minimum_key_length') && in_array($cipher, array_map('strtolower', config('owaspadvisor.checks.cryptography.allowed_algorithms')), true) && Encrypter::supported($key, $cipher);
-            },
-            'config/app.php',
-            'encryption'
-        );
-        yield new Rule(
-            'OA-0042',
-            'A04',
-            S::High,
-            'Production URL scheme',
-            'Generated links may use plain HTTP.',
-            'Configure APP_URL with HTTPS and verify TLS termination.',
-            fn () => $prod() ? parse_url((string) config('app.url'), PHP_URL_SCHEME) === 'https' : $skip(),
-            'config/app.php',
-            'urls'
-        );
-        yield new Rule(
             'OA-0043',
             'A04',
             S::High,
@@ -179,17 +120,6 @@ final class Configuration implements SecurityCheckService
             'docs/threat-model.md'
         );
         yield new Rule(
-            'OA-0071',
-            'A07',
-            S::High,
-            'Production session cookies',
-            'Session cookies may lack transport or script restrictions.',
-            'Enable secure and HTTP-only cookies. Set a SameSite policy appropriate to your application.',
-            fn () => $prod() ? (config('session.secure') === true && config('session.http_only') === true && in_array(strtolower((string) config('session.same_site')), ['lax', 'strict', 'none'], true)) : $skip(),
-            'config/session.php',
-            'session'
-        );
-        yield new Rule(
             'OA-0072',
             'A07',
             S::Medium,
@@ -199,30 +129,6 @@ final class Configuration implements SecurityCheckService
             fn () => config('session.lifetime') > 0 && config('session.lifetime') <= config('owaspadvisor.checks.authentication.session_timeout'),
             'config/session.php',
             'session'
-        );
-        yield new Rule(
-            'OA-0073',
-            'A07',
-            S::Medium,
-            'Reset link lifetime',
-            'Long-lived reset links extend exposure.',
-            'Set each password broker expire value within the configured limit.',
-            function () {
-                $brokers = config('auth.passwords', []);
-                if (! $brokers) {
-                    return null;
-                }
-                $issues = [];
-                foreach ($brokers as $name => $broker) {
-                    if (($broker['expire'] ?? 0) <= 0 || $broker['expire'] > config('owaspadvisor.checks.authentication.reset_timeout')) {
-                        $issues[] = new Finding(Status::Fail, "Review broker $name", subject: $name);
-                    }
-                }
-
-                return $issues;
-            },
-            'config/auth.php',
-            'passwords'
         );
         yield new Rule(
             'OA-0091',
@@ -262,6 +168,26 @@ final class Configuration implements SecurityCheckService
             null,
             'notifications',
             'check_alerting'
+        );
+        yield new Rule(
+            'OA-0076',
+            'A07',
+            S::Medium,
+            'Default password rule',
+            'The default validation policy may fall below project requirements.',
+            'Set Password::defaults and apply it to password changes.',
+            function () {
+                $rule = Password::defaults();
+                if (! in_array('appliedRules', get_class_methods($rule), true)) {
+                    return null;
+                }
+                $r = $rule->appliedRules();
+                $p = config('owaspadvisor.checks.authentication.password_requirements');
+
+                return $r['min'] >= $p['min_length'] && (! $p['require_numbers'] || $r['numbers']) && (! $p['require_symbols'] || $r['symbols']) && (! $p['require_mixed_case'] || $r['mixedCase']) ? true : Finding::review('Review Password::defaults and any form-specific policies.');
+            },
+            null,
+            'validation'
         );
     }
 }

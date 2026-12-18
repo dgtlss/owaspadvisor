@@ -37,6 +37,16 @@ final class Renderer
         if (isset($r['comparison']['delta'])) {
             $lines[] = sprintf('Change %+d   Introduced %d   No longer observed %d', $r['comparison']['delta'], count($r['comparison']['introduced']), count($r['comparison']['resolved']));
         }
+        if (isset($r['assessment'])) {
+            $a = $r['assessment'];
+            $lines[] = 'Advisor maturity '.$a['maturity']['level'].' · '.$a['maturity']['label'].'   ASVS L'.$a['level'].' · '.$a['asvs_summary']['total'].' requirements';
+            if ($a['warden']) {
+                $lines[] = 'Warden gate '.($a['warden']['gate'] ?? 'not supplied').' · '.count($a['warden']['findings']).' findings · '.(implode(', ', $a['warden']['limitations']) ?: 'reported audits only');
+                foreach ($a['warden']['findings'] as $item) {
+                    $lines[] = $item['category'].'   '.$item['id'].'   '.$item['severity'];
+                }
+            }
+        }
         $width = 30;
         $filled = (int) round(($r['score'] ?? 0) * $width / 100);
         $lines[] = str_repeat('█', $filled).str_repeat('░', $width - $filled);

@@ -2,19 +2,18 @@
 
 namespace Dgtlss\OWASPAdvisor\Tests;
 
-use Illuminate\Support\Facades\File;
+use Dgtlss\OWASPAdvisor\Assessment\Assessment;
 
 final class Benchmark extends TestCase
 {
-    public function test_index(): void
+    public function test_assessment(): void
     {
-        $fixture = file_get_contents(__DIR__.'/Fixtures/app/review.stub');
-        for ($i = 0; $i < 500; $i++) {
-            File::put(base_path("app/Fixture$i.php"), $fixture);
-        }
+        config(['owaspadvisor.profile' => 'saas']);
         $start = hrtime(true);
-        $report = $this->advisor->runSecurityAudit(['OA-0051', 'OA-0014', 'OA-0093', 'OA-0100', 'OA-0120', 'OA-0121', 'OA-0122', 'OA-0044']);
-        $this->assertSame(4000, $report['counts']['warning']);
-        printf("500 files, 8 rules, %.1f ms, %.1f MiB peak\n", (hrtime(true) - $start) / 1e6, memory_get_peak_usage(true) / 1048576);
+        for ($i = 0; $i < 20; $i++) {
+            $report = app(Assessment::class)->build(3);
+            $this->assertCount(345, $report['asvs']);
+        }
+        printf("20 full ASVS and SaaS assessments, %.1f ms, %.1f MiB peak\n", (hrtime(true) - $start) / 1e6, memory_get_peak_usage(true) / 1048576);
     }
 }

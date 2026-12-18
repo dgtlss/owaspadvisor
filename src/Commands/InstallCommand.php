@@ -11,7 +11,7 @@ final class InstallCommand extends Command
 {
     protected $signature = 'owasp:install {--profile=}';
 
-    protected $description = 'Publish configuration and choose a route profile';
+    protected $description = 'Publish configuration and choose an assessment profile';
 
     public function handle(History $history): int
     {
@@ -22,7 +22,7 @@ final class InstallCommand extends Command
             return 1;
         }
         $profiles = array_keys(config('owaspadvisor.profiles'));
-        $profile = $this->option('profile') ?? ($this->input->isInteractive() ? select('Choose a route profile', $profiles) : 'web');
+        $profile = $this->option('profile') ?? ($this->input->isInteractive() ? select('Choose an assessment profile', $profiles) : 'web');
         if (! in_array($profile, $profiles, true)) {
             return 2;
         }

@@ -2,6 +2,16 @@
 
 Install the package in the target Laravel application. Use the same route profile, environment and baseline between builds. Keep production secrets out of untrusted pull requests. Configure a disposable application key for CI. Avoid publishing private reports to public logs.
 
+The composite action checks only Advisor's local policies. Run Warden in its own step and keep its original status. Use an always-run reporting step to import the saved JSON into an assessment after a Warden failure. Keep the Warden output and assessment for the same revision. Do not substitute Advisor's exit code for Warden's decision.
+
+```bash
+php artisan owasp:coverage --junit=storage/test-results.xml
+php artisan owasp:audit --warden=storage/warden.json --save --format=json > storage/assessment.json
+php artisan owasp:report --audience=executive --save
+```
+
+Omit the first command without test mappings and omit the Warden option without an artifact. Persist the private assessment directory between runs if you need continuity.
+
 ## GitHub Actions
 
 The composite action in [action.yml](../action.yml) runs the installed Artisan command from the application directory. After publishing v2, pin the action to a reviewed commit SHA. Replace the placeholder below. The workflow creates annotations and writes `owaspadvisor.sarif` for a separate code scanning upload if desired.

@@ -3,10 +3,6 @@
 namespace Dgtlss\OWASPAdvisor;
 
 use Dgtlss\OWASPAdvisor\Checks\Configuration;
-use Dgtlss\OWASPAdvisor\Checks\Dependencies;
-use Dgtlss\OWASPAdvisor\Checks\Ecosystem;
-use Dgtlss\OWASPAdvisor\Checks\Routes;
-use Dgtlss\OWASPAdvisor\Checks\Source;
 use Dgtlss\OWASPAdvisor\Data\AuditResult;
 use Dgtlss\OWASPAdvisor\Data\Finding;
 use Dgtlss\OWASPAdvisor\Data\Rule;
@@ -16,7 +12,7 @@ use InvalidArgumentException;
 
 final class OWASPAdvisor
 {
-    private array $services = [Routes::class, Configuration::class, Dependencies::class, Ecosystem::class, Source::class];
+    private array $services = [Configuration::class];
 
     public function register(array $services): void
     {
@@ -38,9 +34,12 @@ final class OWASPAdvisor
         return $rules;
     }
 
-    public function runSecurityAudit(array $only = [], bool $requireBaseline = false): array
+    public function runSecurityAudit(array $only = [], bool $requireBaseline = false, ?int $level = null, ?string $warden = null): array
     {
-        return $this->audit($only, $requireBaseline)->report();
+        $report = $this->audit($only, $requireBaseline)->report();
+        $report['assessment'] = app(Assessment\Assessment::class)->build($level, $warden);
+
+        return $report;
     }
 
     public function audit(array $only = [], bool $requireBaseline = false, bool $creating = false): AuditResult
@@ -131,7 +130,7 @@ final class OWASPAdvisor
             $rows,
             $resolved,
             $expired,
-            hash('sha256', json_encode([app()->environment(), config('owaspadvisor.profile'), $selected], JSON_THROW_ON_ERROR)),
+            hash('sha256', json_encode([config('app.name'), app()->environment(), config('owaspadvisor.profile'), $selected], JSON_THROW_ON_ERROR)),
             ! $creating && is_file($baseline)
         );
     }

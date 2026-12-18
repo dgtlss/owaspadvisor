@@ -12,6 +12,9 @@ final class RuleGuide extends TestCase
         $rules = $this->advisor->rules();
         ksort($rules);
         foreach (Rule::CATEGORIES as $id => $name) {
+            if (! array_filter($rules, fn ($rule) => $rule->category === $id)) {
+                continue;
+            }
             $text .= "\n## $id ".ucfirst(str_replace('_', ' ', $name))."\n\n";
             foreach ($rules as $rule) {
                 if ($id !== $rule->category) {

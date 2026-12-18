@@ -47,6 +47,13 @@ final class OWASPAdvisorServiceProvider extends ServiceProvider
         $this->publishes([__DIR__.'/../config/owaspadvisor.php' => config_path('owaspadvisor.php')], ['config', 'owaspadvisor-config']);
         $this->publishes([__DIR__.'/../resources/views' => resource_path('views/vendor/owaspadvisor')], ['views', 'owaspadvisor-views']);
         $this->commands([
+            Commands\ReviewCommand::class,
+            Commands\AsvsCommand::class,
+            Commands\CoverageCommand::class,
+            Commands\AdvisoriesCommand::class,
+            Commands\MaturityCommand::class,
+            Commands\UpdateCommand::class,
+
             SecurityAuditCommand::class,
             OWASPInfoCommand::class,
             Commands\InstallCommand::class,

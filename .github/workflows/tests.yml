@@ -38,8 +38,13 @@ jobs:
           php artisan owasp:install --profile=saas
           php artisan config:cache
           php artisan owasp:doctor
+          php artisan owasp:asvs --level=3 --json | php -r 'exit(count(json_decode(stream_get_contents(STDIN),true)["requirements"])===345?0:1);'
+          php artisan owasp:review TENANT-1 --no-interaction --status=verified --owner=CI --evidence=fixture
+          php artisan owasp:audit --save --format=json > /tmp/standalone.json
+          php artisan owasp:report --audience=client > /tmp/client.html
+          grep -q "Control register" /tmp/client.html
       - if: matrix.php == '8.5' && matrix.laravel == '13'
         uses: ./
         with:
           working-directory: /tmp/host
-          only: OA-0041
+          only: OA-0043

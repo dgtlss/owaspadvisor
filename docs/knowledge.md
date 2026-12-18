@@ -1,0 +1,21 @@
+# Maintaining guidance
+
+The package works without a server or network. The versioned [guidance catalogue](../resources/knowledge/guidance.json) contains application questions and advisory checklists. The ASVS dataset ships separately and is updated only with reviewed package releases.
+
+Teams can distribute a complete replacement JSON catalogue through a local artifact or a configured HTTPS feed. There is no default remote service. Keep a copy of the bundled structure, use a higher three-part version and retain stable IDs. Review each change against vendor guidance and add a source URL. Changed controls and advisory definitions require fresh evidence.
+
+On a controlled signing host use an Ed25519 key from your organisation's signing system. Give the helper the base64-encoded 64-byte Sodium secret over standard input. Never store the private key with the application.
+
+```bash
+php tools/sign-guidance.php guidance.json < /secure/signing-key.b64 > signed.json
+```
+
+Set `assessment.public_key` to the independently verified base64-encoded 32-byte public key. The envelope contains a base64 payload and detached signature over its exact bytes. The application verifies the signature and validates the payload structure. It never evaluates guidance as PHP.
+
+```bash
+php artisan owasp:update --file=signed.json --check
+php artisan owasp:update --file=signed.json
+php artisan owasp:update --rollback
+```
+
+Check mode lists changed IDs without writing. Inspect the actual content before approval. For remote use configure `assessment.knowledge_source` with an HTTPS URL and run `owasp:update --check` then `owasp:update`. Prefer an immutable artifact so both commands see the same bytes. Redirects are disabled. The envelope limit is 4 MiB. Installation is locked and stores a single previous version. Rollback preserves the highest accepted version to prevent replay. Publish a higher version for subsequent installations. The active catalogue is shared by all profiles using the assessment directory. Retain the verification key while signed versions remain active.
