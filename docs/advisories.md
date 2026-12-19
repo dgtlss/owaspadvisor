@@ -1,10 +1,10 @@
 # Advisory catalogue
 
-Bundled guidance 1.2.0 covers 395 checklists across 53 Composer packages. A shared advisory appears under each relevant package. The links open the original notices.
+Bundled guidance 1.2.1 covers 395 checklists across 53 Composer packages. A shared advisory appears under each relevant package. The links open the original notices.
 
 Run `php artisan owasp:advisories <ID>` for the evidence checklist or `php artisan owasp:advisories --package=laravel/framework` to browse one package. See [reviewing advisories](assessments.md#remediation-and-warden) for filters and optional Warden linking. Catalogue entries alone do not indicate exposure.
 
-Snapshot collected 2026-12-18 UTC. GitHub reviewed all mapped packages for 263 checklists. Other entries include notices from recognised maintainers. The verification focus and [ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release) mappings are Advisor's own.
+Snapshot collected 2026-12-19 UTC. GitHub reviewed all mapped packages for 263 checklists. Other entries include notices from recognised maintainers. The verification focus and [ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release) mappings are Advisor's own.
 
 ## backpack/crud
 
