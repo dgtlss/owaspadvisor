@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "questions": {
     "AUTH-1": [
       "application",
@@ -14331,7 +14331,7 @@
             "predis/predis"
           ],
           "published_at": "2026-11-03T17:40:52Z",
-          "updated_at": "2026-12-17T16:58:38Z",
+          "updated_at": "2026-12-18T20:37:21Z",
           "cwes": [
             "CWE-1333"
           ]
@@ -14409,7 +14409,7 @@
             "predis/predis"
           ],
           "published_at": "2026-09-17T20:44:11Z",
-          "updated_at": "2026-12-17T17:04:34Z",
+          "updated_at": "2026-12-18T20:37:20Z",
           "cwes": [
             "CWE-93"
           ]
@@ -19252,5 +19252,5 @@
       }
     }
   },
-  "synced_at": "2026-12-18T20:25:22Z"
+  "synced_at": "2026-12-19T10:54:09Z"
 }
