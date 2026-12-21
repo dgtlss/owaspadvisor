@@ -111,5 +111,21 @@
     "linked": [
       "GHSA-h97c-qp24-439v"
     ]
+  },
+  "PKSA-xnd2-hds3-4npr": {
+    "reason": "Unmatched or conflicting upstream identifiers",
+    "package": "laravel/fortify",
+    "identifiers": [
+      "GHSA-72pr-vgpx-x986"
+    ],
+    "linked": []
+  },
+  "PKSA-z1cq-bhzt-f8td": {
+    "reason": "Unmatched or conflicting upstream identifiers",
+    "package": "laravel/fortify",
+    "identifiers": [
+      "GHSA-j2hx-42rj-gx4f"
+    ],
+    "linked": []
   }
 }
