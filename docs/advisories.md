@@ -1,10 +1,10 @@
 # Advisory catalogue
 
-Bundled guidance 1.2.2 covers 395 checklists across 53 Composer packages. A shared advisory appears under each relevant package. The links open the original notices.
+Bundled guidance 1.2.3 covers 395 checklists across 53 Composer packages. A shared advisory appears under each relevant package. The links open the original notices.
 
 Run `php artisan owasp:advisories <ID>` for the evidence checklist or `php artisan owasp:advisories --package=laravel/framework` to browse one package. See [reviewing advisories](assessments.md#remediation-and-warden) for filters and optional Warden linking. Catalogue entries alone do not indicate exposure.
 
-Snapshot collected 2026-12-21 UTC. GitHub reviewed all mapped packages for 263 checklists. Other entries include notices from recognised maintainers. The verification focus and [ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release) mappings are Advisor's own.
+Snapshot collected 2026-12-29 UTC. GitHub reviewed all mapped packages for 264 checklists. Other entries include notices from recognised maintainers. The verification focus and [ASVS 5.0.0](https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release) mappings are Advisor's own.
 
 ## backpack/crud
 
@@ -174,7 +174,7 @@ Snapshot collected 2026-12-21 UTC. GitHub reviewed all mapped packages for 263 c
 | CVE-2026-67355 | [GitHub-reviewed](https://github.com/advisories/GHSA-wm3w-8rrp-j577) · [Maintainer published](https://github.com/guzzle/guzzle/security/advisories/GHSA-wm3w-8rrp-j577) | A07 | V3.3 | Host-only cookie persistence |
 | CVE-2026-69245 | [GitHub-reviewed](https://github.com/advisories/GHSA-f7vp-7xgx-4w4r) · [Maintainer published](https://github.com/guzzle/guzzle/security/advisories/GHSA-f7vp-7xgx-4w4r) | A07 | V3.3 | Normalised cookie domain scope |
 | CVE-2026-69246 | [GitHub-reviewed](https://github.com/advisories/GHSA-v5mv-p594-2x33) · [Maintainer published](https://github.com/guzzle/guzzle/security/advisories/GHSA-v5mv-p594-2x33) | A01 | V1.3 | Hostname canonicalisation |
-| GHSA-2g6w-c7gx-fxj8 | [Maintainer published](https://github.com/guzzle/guzzle/security/advisories/GHSA-2g6w-c7gx-fxj8) | A01 | V1.3 | URI round trips |
+| GHSA-2g6w-c7gx-fxj8 | [GitHub-reviewed](https://github.com/advisories/GHSA-2g6w-c7gx-fxj8) · [Maintainer published](https://github.com/guzzle/guzzle/security/advisories/GHSA-2g6w-c7gx-fxj8) | A01 | V1.3 | URI round trips |
 | GHSA-fhrc-5gm6-wm85 | [Maintainer published](https://github.com/guzzle/guzzle/security/advisories/GHSA-fhrc-5gm6-wm85) | A07 | V14.2 | Tunnel credential isolation |
 | GHSA-gqx6-m769-3x35 | [Maintainer published](https://github.com/guzzle/guzzle/security/advisories/GHSA-gqx6-m769-3x35) | A07 | V14.2 | Request target fragments |
 | GHSA-hpvq-6rrx-pc47 | [Maintainer published](https://github.com/guzzle/guzzle/security/advisories/GHSA-hpvq-6rrx-pc47) | A01 | V1.3 | Bracketed endpoint validation |
