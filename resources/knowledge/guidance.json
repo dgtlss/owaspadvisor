@@ -1,5 +1,5 @@
 {
-  "version": "1.2.2",
+  "version": "1.2.3",
   "questions": {
     "AUTH-1": [
       "application",
@@ -6077,7 +6077,9 @@
     },
     "GHSA-jj45-w5cj-2hc8": {
       "package": "league/commonmark",
-      "aliases": [],
+      "aliases": [
+        "CVE-2026-149507"
+      ],
       "category": "A06",
       "title": "Markdown expression processing",
       "source": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-jj45-w5cj-2hc8",
@@ -6090,14 +6092,14 @@
       "publications": [
         {
           "ghsa": "GHSA-jj45-w5cj-2hc8",
-          "cve": null,
+          "cve": "CVE-2026-149507",
           "provider": "maintainer",
           "url": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-jj45-w5cj-2hc8",
           "packages": [
             "league/commonmark"
           ],
           "published_at": "2026-11-25T20:11:52Z",
-          "updated_at": "2026-11-25T20:11:53Z",
+          "updated_at": "2026-12-23T19:46:51Z",
           "cwes": [
             "CWE-1333",
             "CWE-407"
@@ -6117,7 +6119,9 @@
     },
     "GHSA-h4px-59g8-q37c": {
       "package": "league/commonmark",
-      "aliases": [],
+      "aliases": [
+        "CVE-2026-136615"
+      ],
       "category": "A06",
       "title": "Markdown delimiter limits",
       "source": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-h4px-59g8-q37c",
@@ -6130,14 +6134,14 @@
       "publications": [
         {
           "ghsa": "GHSA-h4px-59g8-q37c",
-          "cve": null,
+          "cve": "CVE-2026-136615",
           "provider": "maintainer",
           "url": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-h4px-59g8-q37c",
           "packages": [
             "league/commonmark"
           ],
           "published_at": "2026-11-24T15:45:56Z",
-          "updated_at": "2026-11-24T15:45:56Z",
+          "updated_at": "2026-12-23T19:46:49Z",
           "cwes": [
             "CWE-400"
           ]
@@ -6156,7 +6160,9 @@
     },
     "GHSA-8q9g-2c37-97xp": {
       "package": "league/commonmark",
-      "aliases": [],
+      "aliases": [
+        "CVE-2026-147646"
+      ],
       "category": "A06",
       "title": "Markdown attribute lists",
       "source": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-8q9g-2c37-97xp",
@@ -6169,14 +6175,14 @@
       "publications": [
         {
           "ghsa": "GHSA-8q9g-2c37-97xp",
-          "cve": null,
+          "cve": "CVE-2026-147646",
           "provider": "maintainer",
           "url": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-8q9g-2c37-97xp",
           "packages": [
             "league/commonmark"
           ],
           "published_at": "2026-11-24T15:45:54Z",
-          "updated_at": "2026-11-24T15:45:54Z",
+          "updated_at": "2026-12-23T19:45:46Z",
           "cwes": [
             "CWE-1333",
             "CWE-407"
@@ -6196,7 +6202,9 @@
     },
     "GHSA-97jj-33gv-5xf9": {
       "package": "league/commonmark",
-      "aliases": [],
+      "aliases": [
+        "CVE-2026-105829"
+      ],
       "category": "A05",
       "title": "Raw HTML suppression",
       "source": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-97jj-33gv-5xf9",
@@ -6226,14 +6234,14 @@
         },
         {
           "ghsa": "GHSA-97jj-33gv-5xf9",
-          "cve": null,
+          "cve": "CVE-2026-105829",
           "provider": "maintainer",
           "url": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-97jj-33gv-5xf9",
           "packages": [
             "league/commonmark"
           ],
           "published_at": "2026-09-21T12:30:13Z",
-          "updated_at": "2026-12-11T13:28:45Z",
+          "updated_at": "2026-12-23T19:46:44Z",
           "cwes": [
             "CWE-78",
             "CWE-79"
@@ -6253,7 +6261,9 @@
     },
     "GHSA-3q6v-r5mr-hxv8": {
       "package": "league/commonmark",
-      "aliases": [],
+      "aliases": [
+        "CVE-2026-105830"
+      ],
       "category": "A06",
       "title": "Markdown table detection",
       "source": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-3q6v-r5mr-hxv8",
@@ -6283,14 +6293,14 @@
         },
         {
           "ghsa": "GHSA-3q6v-r5mr-hxv8",
-          "cve": null,
+          "cve": "CVE-2026-105830",
           "provider": "maintainer",
           "url": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-3q6v-r5mr-hxv8",
           "packages": [
             "league/commonmark"
           ],
           "published_at": "2026-09-21T12:30:10Z",
-          "updated_at": "2026-09-21T12:30:10Z",
+          "updated_at": "2026-12-23T19:46:46Z",
           "cwes": [
             "CWE-400",
             "CWE-407"
@@ -6369,7 +6379,9 @@
     },
     "GHSA-jjv6-8j6v-6j52": {
       "package": "league/commonmark",
-      "aliases": [],
+      "aliases": [
+        "CVE-2026-86429"
+      ],
       "category": "A06",
       "title": "Typography and attribute extensions",
       "source": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-jjv6-8j6v-6j52",
@@ -6399,14 +6411,14 @@
         },
         {
           "ghsa": "GHSA-jjv6-8j6v-6j52",
-          "cve": null,
+          "cve": "CVE-2026-86429",
           "provider": "maintainer",
           "url": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-jjv6-8j6v-6j52",
           "packages": [
             "league/commonmark"
           ],
           "published_at": "2026-08-09T14:23:04Z",
-          "updated_at": "2026-08-09T14:24:55Z",
+          "updated_at": "2026-12-23T19:46:53Z",
           "cwes": [
             "CWE-1050",
             "CWE-407"
@@ -6426,7 +6438,9 @@
     },
     "GHSA-f8fg-pg57-v4j8": {
       "package": "league/commonmark",
-      "aliases": [],
+      "aliases": [
+        "CVE-2026-86431"
+      ],
       "category": "A05",
       "title": "Markdown event attributes",
       "source": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-f8fg-pg57-v4j8",
@@ -6456,14 +6470,14 @@
         },
         {
           "ghsa": "GHSA-f8fg-pg57-v4j8",
-          "cve": null,
+          "cve": "CVE-2026-86431",
           "provider": "maintainer",
           "url": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-f8fg-pg57-v4j8",
           "packages": [
             "league/commonmark"
           ],
           "published_at": "2026-08-09T14:23:04Z",
-          "updated_at": "2026-08-09T14:23:04Z",
+          "updated_at": "2026-12-23T19:46:55Z",
           "cwes": [
             "CWE-79",
             "CWE-86"
@@ -6521,7 +6535,7 @@
             "league/commonmark"
           ],
           "published_at": "2026-08-09T14:23:03Z",
-          "updated_at": "2026-08-09T14:25:14Z",
+          "updated_at": "2026-12-23T19:50:28Z",
           "cwes": [
             "CWE-1050",
             "CWE-1333",
@@ -6603,7 +6617,9 @@
     },
     "GHSA-mj63-m3rc-8ppr": {
       "package": "league/commonmark",
-      "aliases": [],
+      "aliases": [
+        "CVE-2026-86432"
+      ],
       "category": "A06",
       "title": "Markdown XML output",
       "source": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-mj63-m3rc-8ppr",
@@ -6632,14 +6648,14 @@
         },
         {
           "ghsa": "GHSA-mj63-m3rc-8ppr",
-          "cve": null,
+          "cve": "CVE-2026-86432",
           "provider": "maintainer",
           "url": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-mj63-m3rc-8ppr",
           "packages": [
             "league/commonmark"
           ],
           "published_at": "2026-08-03T14:16:43Z",
-          "updated_at": "2026-08-03T14:16:43Z",
+          "updated_at": "2026-12-23T19:46:57Z",
           "cwes": [
             "CWE-405"
           ]
@@ -6658,7 +6674,9 @@
     },
     "GHSA-g2gp-3wwq-f4ph": {
       "package": "league/commonmark",
-      "aliases": [],
+      "aliases": [
+        "CVE-2026-86433"
+      ],
       "category": "A06",
       "title": "Adjacent inline attributes",
       "source": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-g2gp-3wwq-f4ph",
@@ -6687,14 +6705,14 @@
         },
         {
           "ghsa": "GHSA-g2gp-3wwq-f4ph",
-          "cve": null,
+          "cve": "CVE-2026-86433",
           "provider": "maintainer",
           "url": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-g2gp-3wwq-f4ph",
           "packages": [
             "league/commonmark"
           ],
           "published_at": "2026-08-03T14:16:33Z",
-          "updated_at": "2026-08-03T14:16:33Z",
+          "updated_at": "2026-12-23T19:47:00Z",
           "cwes": [
             "CWE-407"
           ]
@@ -6713,7 +6731,9 @@
     },
     "GHSA-mh25-x5hq-wrqp": {
       "package": "league/commonmark",
-      "aliases": [],
+      "aliases": [
+        "CVE-2026-86434"
+      ],
       "category": "A06",
       "title": "Heading identifier generation",
       "source": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-mh25-x5hq-wrqp",
@@ -6742,14 +6762,14 @@
         },
         {
           "ghsa": "GHSA-mh25-x5hq-wrqp",
-          "cve": null,
+          "cve": "CVE-2026-86434",
           "provider": "maintainer",
           "url": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-mh25-x5hq-wrqp",
           "packages": [
             "league/commonmark"
           ],
           "published_at": "2026-08-03T14:16:24Z",
-          "updated_at": "2026-08-03T14:16:24Z",
+          "updated_at": "2026-12-23T19:47:02Z",
           "cwes": [
             "CWE-407"
           ]
@@ -6768,7 +6788,9 @@
     },
     "GHSA-jfm3-95jq-q3rf": {
       "package": "league/commonmark",
-      "aliases": [],
+      "aliases": [
+        "CVE-2026-86435"
+      ],
       "category": "A06",
       "title": "Footnote definitions",
       "source": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-jfm3-95jq-q3rf",
@@ -6797,14 +6819,14 @@
         },
         {
           "ghsa": "GHSA-jfm3-95jq-q3rf",
-          "cve": null,
+          "cve": "CVE-2026-86435",
           "provider": "maintainer",
           "url": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-jfm3-95jq-q3rf",
           "packages": [
             "league/commonmark"
           ],
           "published_at": "2026-08-03T14:16:13Z",
-          "updated_at": "2026-08-03T14:16:13Z",
+          "updated_at": "2026-12-23T19:47:04Z",
           "cwes": [
             "CWE-407"
           ]
@@ -7059,7 +7081,9 @@
     },
     "GHSA-c2pc-g5qf-rfrf": {
       "package": "league/commonmark",
-      "aliases": [],
+      "aliases": [
+        "CVE-2024-58382"
+      ],
       "category": "A06",
       "title": "Markdown complexity",
       "source": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-c2pc-g5qf-rfrf",
@@ -7088,14 +7112,14 @@
         },
         {
           "ghsa": "GHSA-c2pc-g5qf-rfrf",
-          "cve": null,
+          "cve": "CVE-2024-58382",
           "provider": "maintainer",
           "url": "https://github.com/thephpleague/commonmark/security/advisories/GHSA-c2pc-g5qf-rfrf",
           "packages": [
             "league/commonmark"
           ],
           "published_at": "2024-12-07T15:36:59Z",
-          "updated_at": "2024-12-07T15:36:59Z",
+          "updated_at": "2026-12-23T19:47:06Z",
           "cwes": [
             "CWE-407"
           ]
@@ -7672,7 +7696,9 @@
     },
     "GHSA-fhrc-5gm6-wm85": {
       "package": "guzzlehttp/guzzle",
-      "aliases": [],
+      "aliases": [
+        "CVE-2026-156108"
+      ],
       "category": "A07",
       "title": "Tunnel credential isolation",
       "source": "https://github.com/guzzle/guzzle/security/advisories/GHSA-fhrc-5gm6-wm85",
@@ -7685,14 +7711,14 @@
       "publications": [
         {
           "ghsa": "GHSA-fhrc-5gm6-wm85",
-          "cve": null,
+          "cve": "CVE-2026-156108",
           "provider": "maintainer",
           "url": "https://github.com/guzzle/guzzle/security/advisories/GHSA-fhrc-5gm6-wm85",
           "packages": [
             "guzzlehttp/guzzle"
           ],
           "published_at": "2026-12-01T16:52:08Z",
-          "updated_at": "2026-12-01T16:52:08Z",
+          "updated_at": "2026-12-22T17:46:30Z",
           "cwes": [
             "CWE-201",
             "CWE-212",
@@ -7713,7 +7739,9 @@
     },
     "GHSA-2g6w-c7gx-fxj8": {
       "package": "guzzlehttp/guzzle",
-      "aliases": [],
+      "aliases": [
+        "CVE-2026-147643"
+      ],
       "category": "A01",
       "title": "URI round trips",
       "source": "https://github.com/guzzle/guzzle/security/advisories/GHSA-2g6w-c7gx-fxj8",
@@ -7726,14 +7754,33 @@
       "publications": [
         {
           "ghsa": "GHSA-2g6w-c7gx-fxj8",
-          "cve": null,
+          "cve": "CVE-2026-147643",
+          "provider": "github-reviewed",
+          "url": "https://github.com/advisories/GHSA-2g6w-c7gx-fxj8",
+          "packages": [
+            "guzzlehttp/guzzle"
+          ],
+          "published_at": "2026-12-22T18:45:01Z",
+          "updated_at": "2026-12-22T18:45:04Z",
+          "cwes": [
+            "CWE-1286",
+            "CWE-436",
+            "CWE-918",
+            "CWE-941"
+          ],
+          "reviewed_at": "2026-12-22T18:45:01Z",
+          "vendor_url": "https://github.com/guzzle/guzzle/security/advisories/GHSA-2g6w-c7gx-fxj8"
+        },
+        {
+          "ghsa": "GHSA-2g6w-c7gx-fxj8",
+          "cve": "CVE-2026-147643",
           "provider": "maintainer",
           "url": "https://github.com/guzzle/guzzle/security/advisories/GHSA-2g6w-c7gx-fxj8",
           "packages": [
             "guzzlehttp/guzzle"
           ],
           "published_at": "2026-11-21T21:14:45Z",
-          "updated_at": "2026-11-21T21:14:45Z",
+          "updated_at": "2026-12-22T17:45:29Z",
           "cwes": [
             "CWE-1286",
             "CWE-436",
@@ -7755,7 +7802,9 @@
     },
     "GHSA-q8h8-pjjq-cq2h": {
       "package": "guzzlehttp/guzzle",
-      "aliases": [],
+      "aliases": [
+        "CVE-2026-145603"
+      ],
       "category": "A02",
       "title": "Outbound proxy configuration",
       "source": "https://github.com/guzzle/guzzle/security/advisories/GHSA-q8h8-pjjq-cq2h",
@@ -7768,14 +7817,14 @@
       "publications": [
         {
           "ghsa": "GHSA-q8h8-pjjq-cq2h",
-          "cve": null,
+          "cve": "CVE-2026-145603",
           "provider": "maintainer",
           "url": "https://github.com/guzzle/guzzle/security/advisories/GHSA-q8h8-pjjq-cq2h",
           "packages": [
             "guzzlehttp/guzzle"
           ],
           "published_at": "2026-11-20T23:19:17Z",
-          "updated_at": "2026-11-20T23:19:17Z",
+          "updated_at": "2026-12-22T17:45:19Z",
           "cwes": [
             "CWE-201",
             "CWE-436",
@@ -7796,7 +7845,9 @@
     },
     "GHSA-hpvq-6rrx-pc47": {
       "package": "guzzlehttp/guzzle",
-      "aliases": [],
+      "aliases": [
+        "CVE-2026-145047"
+      ],
       "category": "A01",
       "title": "Bracketed endpoint validation",
       "source": "https://github.com/guzzle/guzzle/security/advisories/GHSA-hpvq-6rrx-pc47",
@@ -7809,14 +7860,14 @@
       "publications": [
         {
           "ghsa": "GHSA-hpvq-6rrx-pc47",
-          "cve": null,
+          "cve": "CVE-2026-145047",
           "provider": "maintainer",
           "url": "https://github.com/guzzle/guzzle/security/advisories/GHSA-hpvq-6rrx-pc47",
           "packages": [
             "guzzlehttp/guzzle"
           ],
           "published_at": "2026-11-17T16:27:11Z",
-          "updated_at": "2026-11-17T16:27:11Z",
+          "updated_at": "2026-12-22T17:20:08Z",
           "cwes": [
             "CWE-1286",
             "CWE-436",
@@ -7838,7 +7889,9 @@
     },
     "GHSA-gqx6-m769-3x35": {
       "package": "guzzlehttp/guzzle",
-      "aliases": [],
+      "aliases": [
+        "CVE-2026-145096"
+      ],
       "category": "A07",
       "title": "Request target fragments",
       "source": "https://github.com/guzzle/guzzle/security/advisories/GHSA-gqx6-m769-3x35",
@@ -7851,14 +7904,14 @@
       "publications": [
         {
           "ghsa": "GHSA-gqx6-m769-3x35",
-          "cve": null,
+          "cve": "CVE-2026-145096",
           "provider": "maintainer",
           "url": "https://github.com/guzzle/guzzle/security/advisories/GHSA-gqx6-m769-3x35",
           "packages": [
             "guzzlehttp/guzzle"
           ],
           "published_at": "2026-11-17T16:27:07Z",
-          "updated_at": "2026-11-17T16:27:07Z",
+          "updated_at": "2026-12-22T17:20:26Z",
           "cwes": [
             "CWE-201",
             "CWE-212"
@@ -12309,7 +12362,7 @@
             "symfony/mime"
           ],
           "published_at": "2026-05-20T10:21:48Z",
-          "updated_at": "2026-05-20T10:21:48Z",
+          "updated_at": "2026-12-25T17:08:49Z",
           "cwes": [
             "CWE-93"
           ]
@@ -19252,5 +19305,5 @@
       }
     }
   },
-  "synced_at": "2026-12-21T13:18:51Z"
+  "synced_at": "2026-12-29T13:46:35Z"
 }
