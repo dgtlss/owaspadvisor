@@ -1,5 +1,5 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.2",
   "questions": {
     "AUTH-1": [
       "application",
@@ -14137,7 +14137,7 @@
             "nesbot/carbon"
           ],
           "published_at": "2026-12-02T10:40:00Z",
-          "updated_at": "2026-12-02T10:40:29Z",
+          "updated_at": "2026-12-21T12:49:19Z",
           "cwes": [
             "CWE-407"
           ]
@@ -14195,7 +14195,7 @@
             "nesbot/carbon"
           ],
           "published_at": "2026-12-02T10:39:45Z",
-          "updated_at": "2026-12-02T10:40:58Z",
+          "updated_at": "2026-12-21T12:49:27Z",
           "cwes": [
             "CWE-400",
             "CWE-407"
@@ -19252,5 +19252,5 @@
       }
     }
   },
-  "synced_at": "2026-12-19T10:54:09Z"
+  "synced_at": "2026-12-21T13:18:51Z"
 }
