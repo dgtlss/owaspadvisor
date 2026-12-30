@@ -67,6 +67,14 @@
       "MODEL"
     ]
   },
+  "GHSA-fj46-qx9r-97pg": {
+    "reason": "Review mapping before publication",
+    "source": "https://github.com/lcobucci/jwt/security/advisories/GHSA-fj46-qx9r-97pg",
+    "packages": [
+      "lcobucci/jwt"
+    ],
+    "suggested_controls": []
+  },
   "GHSA-wq5p-q267-q2qv": {
     "reason": "Review mapping before publication",
     "source": "https://github.com/predis/predis/security/advisories/GHSA-wq5p-q267-q2qv",
@@ -119,6 +127,14 @@
     "package": "predis/predis",
     "identifiers": [
       "GHSA-wq5p-q267-q2qv"
+    ],
+    "linked": []
+  },
+  "PKSA-9jxj-4k5r-h64d": {
+    "reason": "Unmatched or conflicting upstream identifiers",
+    "package": "openspout/openspout",
+    "identifiers": [
+      "GHSA-7g7f-p94m-g5hm"
     ],
     "linked": []
   },
@@ -227,6 +243,14 @@
     "package": "league/commonmark",
     "identifiers": [
       "GHSA-3jp3-hwvj-8g9p"
+    ],
+    "linked": []
+  },
+  "PKSA-q68c-y5mx-rvtm": {
+    "reason": "Unmatched or conflicting upstream identifiers",
+    "package": "openspout/openspout",
+    "identifiers": [
+      "GHSA-pq3h-25qj-3r5g"
     ],
     "linked": []
   },
