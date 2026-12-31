@@ -209,6 +209,14 @@
     ],
     "linked": []
   },
+  "PKSA-ksz1-8djv-qfc9": {
+    "reason": "Unmatched or conflicting upstream identifiers",
+    "package": "openspout/openspout",
+    "identifiers": [
+      "GHSA-2fvc-2hc6-3v92"
+    ],
+    "linked": []
+  },
   "PKSA-mhj3-vthf-h41n": {
     "reason": "Unmatched or conflicting upstream identifiers",
     "package": "laravel/framework",
@@ -251,6 +259,15 @@
     "package": "openspout/openspout",
     "identifiers": [
       "GHSA-pq3h-25qj-3r5g"
+    ],
+    "linked": []
+  },
+  "PKSA-qxkr-cd6h-nhxv": {
+    "reason": "Unmatched or conflicting upstream identifiers",
+    "package": "laravel/telescope",
+    "identifiers": [
+      "CVE-2026-159167",
+      "GHSA-cqc6-hp58-jgfx"
     ],
     "linked": []
   },
